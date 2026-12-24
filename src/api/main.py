@@ -49,15 +49,52 @@ def get_scenario():
 
 
 
+DAM_ID_ALIASES = {
+    "hp27vh0001": "bhakra",
+    "bhakra (bbmb)": "bhakra",
+    "bhakra dam": "bhakra",
+    "bhakra": "bhakra",
+    "ua34vh0012": "baseline",
+    "tehri dam": "baseline",
+    "tehri hpp": "baseline",
+    "tehri": "baseline",
+}
+
+def _compute_flood_area_km2(flood_path: Path, dam_key: str) -> float | None:
+    if not flood_path.exists():
+        return None
+    try:
+        import json
+        from pyproj import Transformer
+        from shapely.geometry import shape
+        from shapely.ops import transform
+
+        data = json.loads(flood_path.read_text(encoding="utf-8"))
+        feats = data.get("features") or []
+        if not feats:
+            return None
+        epsg = "EPSG:32643" if dam_key == "bhakra" else "EPSG:32644"
+        to_utm = Transformer.from_crs("EPSG:4326", epsg, always_xy=True).transform
+        total_m2 = 0.0
+        for f in feats:
+            geom = f.get("geometry")
+            if geom:
+                total_m2 += transform(to_utm, shape(geom)).area
+        return round(total_m2 / 1_000_000.0, 4)
+    except Exception:
+        return None
+
 def resolve_impact_dir(dam_id: str | None) -> Path:
-    if not dam_id or dam_id.lower() in ("tehri", "baseline", "default"):
+    if not dam_id:
         return IMPACT_DIR
-    safe_id = Path(dam_id).name.lower()
+    raw_id = Path(dam_id).name.strip().lower()
+    safe_id = DAM_ID_ALIASES.get(raw_id, raw_id)
+    if safe_id in {"baseline", "tehri"}:
+        return IMPACT_DIR
     candidate = Path("results/simulations") / safe_id / "impact"
     if candidate.exists():
         return candidate
     raise HTTPException(status_code=404, detail=f"No simulation impact data for dam_id='{dam_id}'")
-
 def load_geojson_optional(path: Path) -> dict:
     if not path.exists():
         return {"type": "FeatureCollection", "features": []}
@@ -107,6 +144,8 @@ def get_impact_summary(dam_id: str | None = None):
         "standard_route_edges": len(std_route),
         "flood_aware_route_edges": len(safe_route),
         "dry_path_exists": len(safe_route) > 0,
+        "dam_id": dam_id,
+        "affected_area_km2": _compute_flood_area_km2(impact_dir / "flood_extent.geojson", DAM_ID_ALIASES.get(Path(dam_id).name.strip().lower(), Path(dam_id).name.strip().lower()) if dam_id else "baseline"),
     }
 
 
