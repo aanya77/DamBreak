@@ -204,7 +204,7 @@ export default function App() {
     <div style={{ fontFamily: 'system-ui, sans-serif', background: '#0f172a', color: '#f8fafc', minHeight: '100vh', padding: '16px 24px' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 22 }}>DamBreak — Tehri Dam Flood Analysis Dashboard</h1>
+          <h1 style={{ margin: 0, fontSize: 22 }}>HydroRoute — Tehri Dam Flood Analysis Dashboard</h1>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: '#94a3b8' }}>
             LISFLOOD-FP 8.1.0 + Copernicus GLO-30 + OpenStreetMap + Custom Dijkstra &amp; STRtree Benchmarks
           </p>
