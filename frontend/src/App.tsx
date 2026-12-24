@@ -266,7 +266,28 @@ export default function App() {
 
       {/* Main Layout: Map + Benchmark Chart */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 16 }}>
-        {selectedDam.status !== 'simulated' && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
+              <button
+                onClick={() => {
+                  if (leafletMap.current) {
+                    leafletMap.current.flyTo(selectedDam.coords, selectedDam.zoom, { duration: 0.9 });
+                  }
+                }}
+                style={{
+                  fontSize: 12,
+                  fontFamily: "'IBM Plex Mono', monospace",
+                  color: '#0f172a',
+                  background: '#ffffff',
+                  border: '1px solid #cbd5e1',
+                  borderRadius: 4,
+                  padding: '4px 10px',
+                  cursor: 'pointer',
+                }}
+              >
+                Reset View ({selectedDam.name})
+              </button>
+            </div>
+            {selectedDam.status !== 'simulated' && (
               <div style={{ marginBottom: 12, padding: '10px 14px', background: '#f1f5f9', borderLeft: '3px solid #0f4c81', fontSize: 13, color: '#334155', fontFamily: "'IBM Plex Mono', monospace" }}>
                 [{selectedDam.id.toUpperCase()}] Height: {selectedDam.heightM}m · Status: INDEXED · {selectedDam.notes}
               </div>
