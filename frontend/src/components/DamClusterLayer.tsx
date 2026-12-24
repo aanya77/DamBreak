@@ -1,57 +1,93 @@
 import { useEffect, useState } from 'react';
 import L from 'leaflet';
+import 'leaflet.markercluster';
+import type { ApiDam } from './DamSearch';
 
-declare global {
-  interface Window {
-    L?: typeof L;
-  }
+export type ClusterFilter = 'all' | 'simulated' | 'indexed';
+
+interface DamClusterLayerProps {
+  map: L.Map | null;
+  filter: ClusterFilter;
+  selectedDamId: string;
+  onSelectDam: (dam: ApiDam) => void;
 }
 
-type ClusterCapableL = typeof L & {
-  markerClusterGroup?: (options?: Record<string, unknown>) => L.FeatureGroup;
-};
+const API_BASE = 'https://hydroroute.onrender.com';
 
-let pluginLoaded = false;
-
-async function ensureMarkerCluster(): Promise<ClusterCapableL> {
-  const leaf = L as ClusterCapableL;
-  if (typeof window !== 'undefined') {
-    window.L = L;
-  }
-  if (!pluginLoaded && typeof window !== 'undefined') {
-    await import('leaflet.markercluster');
-    pluginLoaded = true;
-  }
-  return (typeof window !== 'undefined' && (window.L as ClusterCapableL)) || leaf;
-}
-
-export function useLeafletCluster() {
-  const [ready, setReady] = useState(false);
+export function DamClusterLayer({
+  map,
+  filter,
+  selectedDamId,
+  onSelectDam,
+}: DamClusterLayerProps) {
+  const [markers, setMarkers] = useState<ApiDam[]>([]);
 
   useEffect(() => {
     let active = true;
-    ensureMarkerCluster()
-      .then(() => {
-        if (active) setReady(true);
+    fetch(`${API_BASE}/api/dams/markers`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (active && Array.isArray(data.markers)) {
+          setMarkers(data.markers);
+        }
       })
-      .catch((err) => {
-        console.warn('[HydroRoute] markercluster unavailable, falling back:', err);
-        if (active) setReady(true);
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };
   }, []);
 
-  return ready;
-}
+  useEffect(() => {
+    if (!map) return;
 
-export function createSafeClusterGroup(map: L.Map): L.FeatureGroup {
-  const leaf = ((typeof window !== 'undefined' && window.L) || L) as ClusterCapableL;
-  const group: L.FeatureGroup =
-    typeof leaf.markerClusterGroup === 'function'
-      ? leaf.markerClusterGroup({ chunkedLoading: true })
-      : L.featureGroup();
-  group.addTo(map);
-  return group;
+    const clusterGroup = (L as any).markerClusterGroup({
+      chunkedLoading: true,
+      maxClusterRadius: 45,
+      spiderfyOnMaxZoom: true,
+      showCoverageOnHover: false,
+    });
+
+    const filtered = markers.filter((m) => {
+      if (typeof m.lat !== 'number' || typeof m.lon !== 'number') return false;
+      if (filter === 'all') return true;
+      return m.status === filter;
+    });
+
+    for (const dam of filtered) {
+      const isLive = dam.status === 'simulated';
+      const isSelected = dam.id === selectedDamId;
+
+      const marker = L.circleMarker([dam.lat, dam.lon], {
+        radius: isSelected ? 8 : isLive ? 7 : 4,
+        fillColor: isLive ? '#16a34a' : '#475569',
+        color: isSelected ? '#0f172a' : '#ffffff',
+        weight: isSelected ? 2.5 : 1,
+        opacity: 1,
+        fillOpacity: isLive ? 0.95 : 0.72,
+      });
+
+      marker.bindTooltip(
+        `<strong>${dam.name}</strong><br/>${dam.state || 'India'} · ${
+          isLive ? 'LIVE' : 'INDEXED'
+        }`,
+        { direction: 'top' }
+      );
+
+      marker.on('click', () => {
+        onSelectDam(dam);
+        map.flyTo([dam.lat, dam.lon], Math.max(map.getZoom(), 11), {
+          duration: 0.8,
+        });
+      });
+
+      clusterGroup.addLayer(marker);
+    }
+
+    map.addLayer(clusterGroup);
+    return () => {
+      map.removeLayer(clusterGroup);
+    };
+  }, [map, markers, filter, selectedDamId, onSelectDam]);
+
+  return null;
 }
