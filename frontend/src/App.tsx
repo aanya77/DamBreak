@@ -218,7 +218,7 @@ export default function App() {
             LISFLOOD-FP 8.1.0 + Copernicus GLO-30 + OpenStreetMap + Custom Dijkstra &amp; STRtree Benchmarks
           </p>
         </div>
-        <span style={{ background: '#78350f', color: '#fde68a', padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600 }}>
+        <span style={{ background: '#f1f5f9', color: '#475569', border: '1px solid #e2e8f0'}}>
           Hypothetical research model
         </span>
       </header>
@@ -256,8 +256,8 @@ export default function App() {
       </div>
 
       {/* Main Layout: Map + Benchmark Chart */}
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 16 }}>
-        <div ref={mapRef} style={{ height: 500, borderRadius: 10, overflow: 'hidden', border: '1px solid #e2e8f0' }} />
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 16 }}>
+        <div ref={mapRef} style={{ height: 580, borderRadius: 8, overflow: 'hidden', border: '1px solid #e2e8f0' }} />
 
         <div style={{ background: '#ffffff', borderRadius: 10, padding: 16, border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column' }}>
           <h2 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 600, color: '#0f172a' }}>Spatial Query Benchmark</h2>
@@ -294,8 +294,8 @@ export default function App() {
 
 function Card({ title, value }: { title: string; value: string; accent?: string }) {
   return (
-    <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 8, padding: '10px 14px' }}>
-      <div style={{ fontSize: 12, color: '#64748b', fontWeight: 500, marginBottom: 4 }}>{title}</div>
+    <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 6, padding: '10px 14px' }}>
+      <div style={{ fontSize: 11, color: '#64748b', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.03em', marginBottom: 4 }}>{title}</div>
       <div style={{ fontSize: 18, fontWeight: 600, color: '#0f172a', fontFamily: "'IBM Plex Mono', monospace", letterSpacing: '-0.02em' }}>{value}</div>
     </div>
   );
