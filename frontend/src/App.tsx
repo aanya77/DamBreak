@@ -204,7 +204,7 @@ export default function App() {
     <div style={{ fontFamily: 'Inter, system-ui, sans-serif', background: '#f8fafc', color: '#0f172a', minHeight: '100vh', padding: '16px 24px' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 22 }}>HydroRoute — Tehri Dam Flood Analysis Dashboard</h1>
+          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em' }}>HydroRoute — Tehri Dam Flood Analysis Dashboard</h1>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: '#475569' }}>
             LISFLOOD-FP 8.1.0 + Copernicus GLO-30 + OpenStreetMap + Custom Dijkstra &amp; STRtree Benchmarks
           </p>
@@ -251,7 +251,7 @@ export default function App() {
         <div ref={mapRef} style={{ height: 500, borderRadius: 10, overflow: 'hidden', border: '1px solid #e2e8f0' }} />
 
         <div style={{ background: '#ffffff', borderRadius: 10, padding: 16, border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column' }}>
-          <h2 style={{ margin: '0 0 8px', fontSize: 16 }}>Spatial Query Benchmark</h2>
+          <h2 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 600, color: '#0f172a' }}>Spatial Query Benchmark</h2>
           <p style={{ margin: '0 0 12px', fontSize: 12, color: '#475569' }}>
             Brute Force vs. R-tree (STRtree) execution time on Tehri flood extent.
           </p>
