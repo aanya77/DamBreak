@@ -213,13 +213,13 @@ export default function App() {
     <div style={{ fontFamily: 'Inter, system-ui, sans-serif', background: '#f8fafc', color: '#0f172a', minHeight: '100vh', padding: '16px 24px' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em' }}>HydroRoute — Tehri Dam Flood Analysis Dashboard</h1>
+          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em' }}>Tehri Basin Inundation & Routing</h1>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: '#475569' }}>
             LISFLOOD-FP 8.1.0 + Copernicus GLO-30 + OpenStreetMap + Custom Dijkstra &amp; STRtree Benchmarks
           </p>
         </div>
         <span style={{ background: '#78350f', color: '#fde68a', padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600 }}>
-          HYPOTHETICAL RESEARCH SCENARIO · NOT AN EMERGENCY WARNING
+          Hypothetical research model
         </span>
       </header>
 
@@ -294,9 +294,9 @@ export default function App() {
 
 function Card({ title, value }: { title: string; value: string; accent?: string }) {
   return (
-    <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 8, padding: '14px 16px' }}>
+    <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 8, padding: '10px 14px' }}>
       <div style={{ fontSize: 12, color: '#64748b', fontWeight: 500, marginBottom: 4 }}>{title}</div>
-      <div style={{ fontSize: 22, fontWeight: 600, color: '#0f172a', fontFamily: "'IBM Plex Mono', monospace", letterSpacing: '-0.02em' }}>{value}</div>
+      <div style={{ fontSize: 18, fontWeight: 600, color: '#0f172a', fontFamily: "'IBM Plex Mono', monospace", letterSpacing: '-0.02em' }}>{value}</div>
     </div>
   );
 }
