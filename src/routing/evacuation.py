@@ -78,8 +78,11 @@ def path_to_geodataframe(path, edge_lookup, label: str, crs):
     return gpd.GeoDataFrame(records, crs=crs)
 
 
-def run_routing_analysis():
-    roads_path = Path("results/simulations/baseline/impact/roads_impact.geojson")
+def run_routing_analysis(
+    impact_dir: Path = Path("results/simulations/baseline/impact"),
+    out_path: Path | None = None,
+):
+    roads_path = Path(impact_dir) / "roads_impact.geojson"
     roads_gdf = gpd.read_file(roads_path)
     crs = roads_gdf.crs
 
@@ -140,7 +143,7 @@ def run_routing_analysis():
         print("  Flood-Aware Route : NO completely dry path exists from this origin node.")
 
     combined = gpd.GeoDataFrame(pd.concat(out_frames, ignore_index=True), crs=crs)
-    out_path = Path("results/simulations/baseline/impact/evacuation_routes.geojson")
+    out_path = Path(out_path) if out_path is not None else Path(impact_dir) / "evacuation_routes.geojson"
     combined.to_file(out_path, driver="GeoJSON")
     print(f"[DONE] Saved routes to {out_path}")
 
