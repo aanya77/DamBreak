@@ -117,7 +117,7 @@ _DAMS_CATALOG = []
 if _CATALOG_PATH.exists():
     for _row in _json.loads(_CATALOG_PATH.read_text(encoding="utf-8")):
         _nm = (_row.get("name") or "").lower().strip()
-        _row["status"] = "simulated" if (_nm in _SIMULATED_IDS or _nm == "tehri dam") else "indexed"
+        _row["status"] = "simulated" if (_nm in _SIMULATED_IDS or _nm in ("tehri dam", "tehri hpp") or (_row.get("id") or "") == "UA34VH0012") else "indexed"
         _DAMS_CATALOG.append(_row)
 
 @app.get("/api/dams")
