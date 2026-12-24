@@ -12,11 +12,13 @@ import {
 const headerStyle = { borderLeft: '3px solid #0f4c81', paddingLeft: 14 };
 
 export function MethodologyView() {
+  const damName = (selectedDam as any)?.name || (dam as any)?.name || 'this dam';
+  const river = (selectedDam as any)?.river || (dam as any)?.river || '';
   const steps = [
-    { num: '01', tag: 'INPUT DATA', title: 'Terrain & Data Ingestion', desc: 'Extracted Copernicus GLO-30 DEM data for the Tehri Dam basin along the Bhagirathi River, combined with OpenStreetMap road networks and settlement nodes.' },
+    { num: '01', tag: 'INPUT DATA', title: 'Terrain & Data Ingestion', desc: `Extracted Copernicus GLO-30 DEM data for the ${damName} basin${river ? ` along the ${river}` : ''}, combined with OpenStreetMap road networks and settlement nodes.` },
     { num: '02', tag: 'PHYSICS MODEL', title: 'Hydrodynamic Simulation', desc: 'Executed hypothetical dam-break flood propagation using LISFLOOD-FP 8.1.0 to model inundation depth and spatial extent across downstream terrain.' },
-    { num: '03', tag: 'GIS INTERSECTION', title: 'Spatial Impact Analysis', desc: 'Vectorized the flood extent polygon and intersected it against 256 road segments and 134 settlements, identifying 58 affected roads and 5 impacted settlements.' },
-    { num: '04', tag: 'GRAPH ALGORITHM', title: 'Evacuation Routing', desc: 'Implemented custom Dijkstra shortest-path routing comparing the baseline route (13 edges) against a flood-aware graph with inundated edges penalized/removed.' },
+    { num: '03', tag: 'GIS INTERSECTION', title: 'Spatial Impact Analysis', desc: summary ? `Vectorized the flood extent polygon and intersected it against ${summary.total_roads} road segments and ${summary.total_settlements} settlements, identifying ${summary.affected_roads} affected roads and ${summary.affected_settlements} impacted settlements${summary.affected_area_km2 != null ? ` (${summary.affected_area_km2} km²)` : ''}.` : `Spatial intersection pending simulation output for ${damName}.` },
+    { num: '04', tag: 'GRAPH ALGORITHM', title: 'Evacuation Routing', desc: summary && summary.standard_route_edges > 0 ? `Implemented custom Dijkstra shortest-path routing comparing the baseline route (${summary.standard_route_edges} edges) against a flood-aware graph with inundated edges penalized/removed.` : `Evacuation routing has not yet been generated for ${damName}.` },
   ];
 
   return (
@@ -42,7 +44,7 @@ export function MethodologyView() {
       <div style={{ borderLeft: '3px solid #94a3b8', background: '#f1f5f9', padding: '14px 18px', borderRadius: '0 4px 4px 0' }}>
         <div style={{ fontSize: 11, fontWeight: 700, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>Scope & Disclaimer</div>
         <p style={{ margin: 0, fontSize: 13, color: '#475569', lineHeight: 1.55 }}>
-          This project models a <strong>hypothetical research scenario</strong> for algorithmic benchmarking and GIS visualization. It is not an official emergency warning, forecast, or structural assessment of Tehri Dam.
+          This project models a <strong>hypothetical research scenario</strong> for algorithmic benchmarking and GIS visualization. It is not an official emergency warning, forecast, or structural assessment of {damName}.
         </p>
       </div>
     </div>
