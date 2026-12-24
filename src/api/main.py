@@ -97,29 +97,51 @@ def get_spatial_benchmark():
     df = pd.read_csv(BENCHMARK_CSV)
     return df.to_dict(orient="records")
 
+# --- Multi-dam scenario registry (6,644 Indian dams) ---
+import json as _json
+from pathlib import Path as _Path
+import yaml as _yaml
 
-# --- Multi-dam scenario registry ---
+_SIMULATED_IDS = set()
+_SCENARIOS_DIR = _Path("config/scenarios")
+if _SCENARIOS_DIR.exists():
+    for _p in _SCENARIOS_DIR.glob("*.yaml"):
+        _d = _yaml.safe_load(_p.read_text()) or {}
+        _sim_dir = _Path(_d.get("simulation", {}).get("output_dir", ""))
+        if _sim_dir.exists() and any(_sim_dir.iterdir()):
+            _SIMULATED_IDS.add((_d.get("name") or "").lower().strip())
+            _SIMULATED_IDS.add((_d.get("id") or _p.stem).lower().strip())
+
+_CATALOG_PATH = _Path("data/processed/india_dams_clean.json")
+_DAMS_CATALOG = []
+if _CATALOG_PATH.exists():
+    for _row in _json.loads(_CATALOG_PATH.read_text(encoding="utf-8")):
+        _nm = (_row.get("name") or "").lower().strip()
+        _row["status"] = "simulated" if (_nm in _SIMULATED_IDS or _nm == "tehri dam") else "indexed"
+        _DAMS_CATALOG.append(_row)
+
 @app.get("/api/dams")
-def list_dams():
-    from pathlib import Path
-    import yaml
+def list_dams(q: str = "", state: str = "", status: str = "", limit: int = 50):
+    ql = q.strip().lower()
+    sl = state.strip().lower()
+    stl = status.strip().lower()
 
-    scenarios_dir = Path("config/scenarios")
-    dams = []
-    if scenarios_dir.exists():
-        for path in sorted(scenarios_dir.glob("*.yaml")):
-            data = yaml.safe_load(path.read_text()) or {}
-            sim_dir = Path(data.get("simulation", {}).get("output_dir", ""))
-            dams.append({
-                "id": data.get("id", path.stem),
-                "name": data.get("name", path.stem.title()),
-                "river": data.get("river", "Unknown"),
-                "state": data.get("state", "India"),
-                "latitude": data.get("latitude"),
-                "longitude": data.get("longitude"),
-                "target_crs": data.get("target_crs"),
-                "bbox_wgs84": data.get("bbox_wgs84"),
-                "height_m": data.get("height_m"),
-                "status": "simulated" if sim_dir.exists() and any(sim_dir.iterdir()) else data.get("status", "indexed"),
-            })
-    return {"count": len(dams), "dams": dams}
+    results = []
+    for d in _DAMS_CATALOG:
+        if stl and d["status"] != stl:
+            continue
+        if sl and sl not in (d.get("state") or "").lower():
+            continue
+        if ql:
+            hay = f"{d.get('id','')} {d.get('name','')} {d.get('river','')} {d.get('state','')} {d.get('basin','')}".lower()
+            if ql not in hay:
+                continue
+        results.append(d)
+
+    # Put simulated dams first
+    results.sort(key=lambda x: (0 if x["status"] == "simulated" else 1, x.get("name", "")))
+    return {
+        "total_catalog": len(_DAMS_CATALOG),
+        "matched": len(results),
+        "dams": results[:max(1, min(limit, 500))],
+    }
