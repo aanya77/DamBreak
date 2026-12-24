@@ -94,12 +94,12 @@ export default function App() {
       try {
         const [sumRes, benchRes, floodRes, roadsRes, placesRes, routesRes] =
           await Promise.all([
-            fetch(`${API}/impact/summary`),
-            fetch(`${API}/benchmarks/spatial`),
-            fetch(`${API}/flood/extent`),
-            fetch(`${API}/impact/roads`),
-            fetch(`${API}/impact/settlements`),
-            fetch(`${API}/routes/evacuation`),
+            fetch(`${API}/impact/summary?dam_id=${encodeURIComponent(selectedDam.id)}`),
+            fetch(`${API}/benchmarks/spatial?dam_id=${encodeURIComponent(selectedDam.id)}`),
+            fetch(`${API}/flood/extent?dam_id=${encodeURIComponent(selectedDam.id)}`),
+            fetch(`${API}/impact/roads?dam_id=${encodeURIComponent(selectedDam.id)}`),
+            fetch(`${API}/impact/settlements?dam_id=${encodeURIComponent(selectedDam.id)}`),
+            fetch(`${API}/routes/evacuation?dam_id=${encodeURIComponent(selectedDam.id)}`),
           ]);
 
         if (!sumRes.ok) throw new Error('Backend returned an error. Is FastAPI running on port 8000?');
@@ -198,7 +198,7 @@ export default function App() {
       }
     }
     loadData();
-  }, []);
+  }, [selectedDam.id]);
 
   // Toggle layers on/off
   useEffect(() => {
