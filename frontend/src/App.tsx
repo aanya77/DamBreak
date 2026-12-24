@@ -201,11 +201,11 @@ export default function App() {
   }, [layers]);
 
   return (
-    <div style={{ fontFamily: 'system-ui, sans-serif', background: '#0f172a', color: '#f8fafc', minHeight: '100vh', padding: '16px 24px' }}>
+    <div style={{ fontFamily: 'Inter, system-ui, sans-serif', background: '#f8fafc', color: '#0f172a', minHeight: '100vh', padding: '16px 24px' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
         <div>
           <h1 style={{ margin: 0, fontSize: 22 }}>HydroRoute — Tehri Dam Flood Analysis Dashboard</h1>
-          <p style={{ margin: '4px 0 0', fontSize: 13, color: '#94a3b8' }}>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: '#475569' }}>
             LISFLOOD-FP 8.1.0 + Copernicus GLO-30 + OpenStreetMap + Custom Dijkstra &amp; STRtree Benchmarks
           </p>
         </div>
@@ -248,27 +248,27 @@ export default function App() {
 
       {/* Main Layout: Map + Benchmark Chart */}
       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 16 }}>
-        <div ref={mapRef} style={{ height: 500, borderRadius: 10, overflow: 'hidden', border: '1px solid #334155' }} />
+        <div ref={mapRef} style={{ height: 500, borderRadius: 10, overflow: 'hidden', border: '1px solid #e2e8f0' }} />
 
-        <div style={{ background: '#1e293b', borderRadius: 10, padding: 16, border: '1px solid #334155', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ background: '#ffffff', borderRadius: 10, padding: 16, border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column' }}>
           <h2 style={{ margin: '0 0 8px', fontSize: 16 }}>Spatial Query Benchmark</h2>
-          <p style={{ margin: '0 0 12px', fontSize: 12, color: '#94a3b8' }}>
+          <p style={{ margin: '0 0 12px', fontSize: 12, color: '#475569' }}>
             Brute Force vs. R-tree (STRtree) execution time on Tehri flood extent.
           </p>
           <div style={{ flex: 1, minHeight: 300 }}>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={benchmarks}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                <XAxis dataKey="num_points" stroke="#94a3b8" fontSize={12} />
-                <YAxis stroke="#94a3b8" fontSize={12} unit="s" />
-                <Tooltip contentStyle={{ background: '#0f172a', border: '1px solid #334155' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="num_points" stroke="#475569" fontSize={12} />
+                <YAxis stroke="#475569" fontSize={12} unit="s" />
+                <Tooltip contentStyle={{ background: '#0f172a', border: '1px solid #e2e8f0' }} />
                 <Legend />
-                <Line type="monotone" dataKey="brute_force_sec" name="Brute Force (s)" stroke="#ef4444" strokeWidth={2} />
-                <Line type="monotone" dataKey="rtree_sec" name="R-tree STRtree (s)" stroke="#38bdf8" strokeWidth={2} />
+                <Line type="monotone" dataKey="brute_force_sec" name="Brute Force (s)" stroke="#dc2626" strokeWidth={2} />
+                <Line type="monotone" dataKey="rtree_sec" name="R-tree STRtree (s)" stroke="#0284c7" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           </div>
-          <p style={{ margin: '10px 0 0', fontSize: 11, color: '#94a3b8' }}>
+          <p style={{ margin: '10px 0 0', fontSize: 11, color: '#475569' }}>
             Note: With 1 vectorized flood polygon, STRtree lookup overhead slightly exceeds brute force. Indexing shines with hundreds/thousands of polygons.
           </p>
         </div>
@@ -277,11 +277,11 @@ export default function App() {
   );
 }
 
-function Card({ title, value, accent }: { title: string; value: string; accent: string }) {
+function Card({ title, value }: { title: string; value: string; accent?: string }) {
   return (
-    <div style={{ background: '#1e293b', borderRadius: 10, padding: '12px 16px', borderLeft: `4px solid ${accent}` }}>
-      <div style={{ fontSize: 12, color: '#94a3b8' }}>{title}</div>
-      <div style={{ fontSize: 20, fontWeight: 700, marginTop: 4 }}>{value}</div>
+    <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 8, padding: '14px 16px' }}>
+      <div style={{ fontSize: 12, color: '#64748b', fontWeight: 500, marginBottom: 4 }}>{title}</div>
+      <div style={{ fontSize: 22, fontWeight: 600, color: '#0f172a', fontFamily: "'IBM Plex Mono', monospace", letterSpacing: '-0.02em' }}>{value}</div>
     </div>
   );
 }
