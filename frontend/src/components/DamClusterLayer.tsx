@@ -1,0 +1,93 @@
+import { useEffect, useState } from 'react';
+import L from 'leaflet';
+import 'leaflet.markercluster';
+import type { ApiDam } from './DamSearch';
+
+export type ClusterFilter = 'all' | 'simulated' | 'indexed';
+
+interface DamClusterLayerProps {
+  map: L.Map | null;
+  filter: ClusterFilter;
+  selectedDamId: string;
+  onSelectDam: (dam: ApiDam) => void;
+}
+
+const API_BASE = 'https://hydroroute.onrender.com';
+
+export function DamClusterLayer({
+  map,
+  filter,
+  selectedDamId,
+  onSelectDam,
+}: DamClusterLayerProps) {
+  const [markers, setMarkers] = useState<ApiDam[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_BASE}/api/dams/markers`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (active && Array.isArray(data.markers)) {
+          setMarkers(data.markers);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!map) return;
+
+    const clusterGroup = (L as any).markerClusterGroup({
+      chunkedLoading: true,
+      maxClusterRadius: 45,
+      spiderfyOnMaxZoom: true,
+      showCoverageOnHover: false,
+    });
+
+    const filtered = markers.filter((m) => {
+      if (typeof m.lat !== 'number' || typeof m.lon !== 'number') return false;
+      if (filter === 'all') return true;
+      return m.status === filter;
+    });
+
+    for (const dam of filtered) {
+      const isLive = dam.status === 'simulated';
+      const isSelected = dam.id === selectedDamId;
+
+      const marker = L.circleMarker([dam.lat, dam.lon], {
+        radius: isSelected ? 8 : isLive ? 7 : 4,
+        fillColor: isLive ? '#16a34a' : '#475569',
+        color: isSelected ? '#0f172a' : '#ffffff',
+        weight: isSelected ? 2.5 : 1,
+        opacity: 1,
+        fillOpacity: isLive ? 0.95 : 0.72,
+      });
+
+      marker.bindTooltip(
+        `<strong>${dam.name}</strong><br/>${dam.state || 'India'} · ${
+          isLive ? 'LIVE' : 'INDEXED'
+        }`,
+        { direction: 'top' }
+      );
+
+      marker.on('click', () => {
+        onSelectDam(dam);
+        map.flyTo([dam.lat, dam.lon], Math.max(map.getZoom(), 11), {
+          duration: 0.8,
+        });
+      });
+
+      clusterGroup.addLayer(marker);
+    }
+
+    map.addLayer(clusterGroup);
+    return () => {
+      map.removeLayer(clusterGroup);
+    };
+  }, [map, markers, filter, selectedDamId, onSelectDam]);
+
+  return null;
+}

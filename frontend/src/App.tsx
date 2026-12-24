@@ -1,3 +1,4 @@
+import { DamClusterLayer, type ClusterFilter } from './components/DamClusterLayer';
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { Navbar } from './components/Navbar';
@@ -46,6 +47,7 @@ export default function App() {
   }, [selectedDam]);
   const mapRef = useRef<HTMLDivElement | null>(null);
   const leafletMap = useRef<L.Map | null>(null);
+  const [clusterFilter, setClusterFilter] = useState<ClusterFilter>('all');
   const layerGroups = useRef<{
     flood: L.LayerGroup;
     roads: L.LayerGroup;
@@ -322,6 +324,44 @@ export default function App() {
         {activeTab === 'methodology' && <MethodologyView />}
         {activeTab === 'benchmarks' && <BenchmarksView benchmarks={benchmarks} />}
         {activeTab === 'api' && <ApiDocsView />}
+      <DamClusterLayer
+        map={leafletMap.current}
+        filter={clusterFilter}
+        selectedDamId={selectedDam.id}
+        onSelectDam={(dam) => {
+          setSelectedDam({
+            id: dam.id,
+            name: dam.name,
+            river: dam.river || 'River Basin',
+            state: dam.state || 'India',
+            coords: [dam.lat, dam.lon],
+            zoom: 12,
+            heightM: dam.height_m ?? 0,
+            status: dam.status === 'simulated' ? 'simulated' : 'planned',
+            notes: 'Selected from catalog cluster layer.',
+          });
+        }}
+      />
+      <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+        {(['all', 'simulated', 'indexed'] as const).map((mode) => (
+          <button
+            key={mode}
+            type="button"
+            onClick={() => setClusterFilter(mode)}
+            style={{
+              fontSize: 11,
+              padding: '4px 8px',
+              borderRadius: 4,
+              border: '1px solid #cbd5e1',
+              background: clusterFilter === mode ? '#0f172a' : '#ffffff',
+              color: clusterFilter === mode ? '#ffffff' : '#0f172a',
+              cursor: 'pointer',
+            }}
+          >
+            {mode === 'all' ? 'All (6,644)' : mode === 'simulated' ? 'Live' : 'Indexed'}
+          </button>
+        ))}
+      </div>
       </main>
     </div>
   );
