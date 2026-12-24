@@ -48,31 +48,51 @@ def get_scenario():
         return yaml.safe_load(f)
 
 
+
+def resolve_impact_dir(dam_id: str | None) -> Path:
+    if not dam_id or dam_id.lower() in ("tehri", "baseline", "default"):
+        return IMPACT_DIR
+    safe_id = Path(dam_id).name.lower()
+    candidate = Path("results/simulations") / safe_id / "impact"
+    if candidate.exists():
+        return candidate
+    raise HTTPException(status_code=404, detail=f"No simulation impact data for dam_id='{dam_id}'")
+
+def load_geojson_optional(path: Path) -> dict:
+    if not path.exists():
+        return {"type": "FeatureCollection", "features": []}
+    return load_geojson(path)
+
 @app.get("/api/flood/extent")
-def get_flood_extent():
-    return load_geojson(IMPACT_DIR / "flood_extent.geojson")
+def get_flood_extent(dam_id: str | None = None):
+    impact_dir = resolve_impact_dir(dam_id)
+    return load_geojson(impact_dir / "flood_extent.geojson")
 
 
 @app.get("/api/impact/roads")
-def get_roads_impact():
-    return load_geojson(IMPACT_DIR / "roads_impact.geojson")
+def get_roads_impact(dam_id: str | None = None):
+    impact_dir = resolve_impact_dir(dam_id)
+    return load_geojson(impact_dir / "roads_impact.geojson")
 
 
 @app.get("/api/impact/settlements")
-def get_settlements_impact():
-    return load_geojson(IMPACT_DIR / "settlements_impact.geojson")
+def get_settlements_impact(dam_id: str | None = None):
+    impact_dir = resolve_impact_dir(dam_id)
+    return load_geojson(impact_dir / "settlements_impact.geojson")
 
 
 @app.get("/api/routes/evacuation")
-def get_evacuation_routes():
-    return load_geojson(IMPACT_DIR / "evacuation_routes.geojson")
+def get_evacuation_routes(dam_id: str | None = None):
+    impact_dir = resolve_impact_dir(dam_id)
+    return load_geojson_optional(impact_dir / "evacuation_routes.geojson")
 
 
 @app.get("/api/impact/summary")
-def get_impact_summary():
-    roads = load_geojson(IMPACT_DIR / "roads_impact.geojson")["features"]
-    settlements = load_geojson(IMPACT_DIR / "settlements_impact.geojson")["features"]
-    routes = load_geojson(IMPACT_DIR / "evacuation_routes.geojson")["features"]
+def get_impact_summary(dam_id: str | None = None):
+    impact_dir = resolve_impact_dir(dam_id)
+    roads = load_geojson(impact_dir / "roads_impact.geojson")["features"]
+    settlements = load_geojson(impact_dir / "settlements_impact.geojson")["features"]
+    routes = load_geojson_optional(impact_dir / "evacuation_routes.geojson")["features"]
 
     affected_roads = sum(1 for f in roads if f["properties"].get("flooded"))
     affected_settlements = sum(1 for f in settlements if f["properties"].get("flooded"))
@@ -117,7 +137,7 @@ _DAMS_CATALOG = []
 if _CATALOG_PATH.exists():
     for _row in _json.loads(_CATALOG_PATH.read_text(encoding="utf-8")):
         _nm = (_row.get("name") or "").lower().strip()
-        _row["status"] = "simulated" if (_nm in _SIMULATED_IDS or _nm in ("tehri dam", "tehri hpp") or (_row.get("id") or "") == "UA34VH0012") else "indexed"
+        _row["status"] = "simulated" if (_nm in _SIMULATED_IDS or _nm in ("tehri dam", "tehri hpp", "bhakra (bbmb)", "bhakra dam") or (_row.get("id") or "") in ("UA34VH0012", "HP27VH0001")) else "indexed"
         _DAMS_CATALOG.append(_row)
 
 @app.get("/api/dams")
