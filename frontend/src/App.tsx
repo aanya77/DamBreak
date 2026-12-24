@@ -321,7 +321,7 @@ export default function App() {
       </div>
     </div>
         </div>
-        {activeTab === 'methodology' && <MethodologyView damName={selectedDam?.name} />}
+        {activeTab === 'methodology' && <MethodologyView damName={selectedDam?.name} river={selectedDam?.river} summary={summary} />}
         {activeTab === 'benchmarks' && <BenchmarksView benchmarks={benchmarks} />}
         {activeTab === 'api' && <ApiDocsView />}
       <DamClusterLayer

@@ -11,12 +11,27 @@ import {
 
 const headerStyle = { borderLeft: '3px solid #0f4c81', paddingLeft: 14 };
 
-export function MethodologyView({ damName = 'this dam' }: { damName?: string }) {
+export function MethodologyView({
+  damName = 'this dam',
+  river = '',
+  summary,
+}: {
+  damName?: string;
+  river?: string;
+  summary?: {
+    total_roads?: number;
+    affected_roads?: number;
+    total_settlements?: number;
+    affected_settlements?: number;
+    standard_route_edges?: number;
+    affected_area_km2?: number | null;
+  } | null;
+}) {
   const steps = [
-    { num: '01', tag: 'INPUT DATA', title: 'Terrain & Data Ingestion', desc: 'Extracted Copernicus GLO-30 DEM data for the Tehri Dam basin along the Bhagirathi River, combined with OpenStreetMap road networks and settlement nodes.' },
+    { num: '01', tag: 'INPUT DATA', title: 'Terrain & Data Ingestion', desc: `Extracted Copernicus GLO-30 DEM data for the ${damName} basin${river ? ` along the ${river}` : ''}, combined with OpenStreetMap road networks and settlement nodes.` },
     { num: '02', tag: 'PHYSICS MODEL', title: 'Hydrodynamic Simulation', desc: 'Executed hypothetical dam-break flood propagation using LISFLOOD-FP 8.1.0 to model inundation depth and spatial extent across downstream terrain.' },
-    { num: '03', tag: 'GIS INTERSECTION', title: 'Spatial Impact Analysis', desc: 'Vectorized the flood extent polygon and intersected it against 256 road segments and 134 settlements, identifying 58 affected roads and 5 impacted settlements.' },
-    { num: '04', tag: 'GRAPH ALGORITHM', title: 'Evacuation Routing', desc: 'Implemented custom Dijkstra shortest-path routing comparing the baseline route (13 edges) against a flood-aware graph with inundated edges penalized/removed.' },
+    { num: '03', tag: 'GIS INTERSECTION', title: 'Spatial Impact Analysis', desc: summary && (summary.total_roads || summary.affected_roads) ? `Vectorized the flood extent polygon and intersected it against ${summary.total_roads ?? 0} road segments and ${summary.total_settlements ?? 0} settlements, identifying ${summary.affected_roads ?? 0} affected roads and ${summary.affected_settlements ?? 0} impacted settlements${summary.affected_area_km2 != null ? ` (${summary.affected_area_km2} km²)` : ''}.` : `Spatial impact intersection pending for ${damName}.` },
+    { num: '04', tag: 'GRAPH ALGORITHM', title: 'Evacuation Routing', desc: summary && (summary.standard_route_edges ?? 0) > 0 ? `Implemented custom Dijkstra shortest-path routing comparing the baseline route (${summary.standard_route_edges} edges) against a flood-aware graph with inundated edges penalized/removed.` : `Evacuation routing has not yet been generated for ${damName}.` },
   ];
 
   return (
