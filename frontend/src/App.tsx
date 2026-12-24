@@ -246,7 +246,7 @@ export default function App() {
         <Card
           title="Flood-Aware Dry Path"
           value={summary ? (summary.dry_path_exists ? `${summary.flood_aware_route_edges} edges` : 'None (isolated)') : '—'}
-          accent={summary?.dry_path_exists ? '#10b981' : '#ef4444'}
+          accent={selectedDam.status === 'simulated' ? (summary?.dry_path_exists ? '#10b981' : '#ef4444') : '#94a3b8'}
         />
       </div>
 
