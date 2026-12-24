@@ -11,7 +11,7 @@ import {
 
 const headerStyle = { borderLeft: '3px solid #0f4c81', paddingLeft: 14 };
 
-export function MethodologyView() {
+export function MethodologyView({ damName = 'this dam' }: { damName?: string }) {
   const steps = [
     { num: '01', tag: 'INPUT DATA', title: 'Terrain & Data Ingestion', desc: 'Extracted Copernicus GLO-30 DEM data for the Tehri Dam basin along the Bhagirathi River, combined with OpenStreetMap road networks and settlement nodes.' },
     { num: '02', tag: 'PHYSICS MODEL', title: 'Hydrodynamic Simulation', desc: 'Executed hypothetical dam-break flood propagation using LISFLOOD-FP 8.1.0 to model inundation depth and spatial extent across downstream terrain.' },
@@ -42,7 +42,7 @@ export function MethodologyView() {
       <div style={{ borderLeft: '3px solid #94a3b8', background: '#f1f5f9', padding: '14px 18px', borderRadius: '0 4px 4px 0' }}>
         <div style={{ fontSize: 11, fontWeight: 700, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>Scope & Disclaimer</div>
         <p style={{ margin: 0, fontSize: 13, color: '#475569', lineHeight: 1.55 }}>
-          This project models a <strong>hypothetical research scenario</strong> for algorithmic benchmarking and GIS visualization. It is not an official emergency warning, forecast, or structural assessment of Tehri Dam.
+          This project models a <strong>hypothetical research scenario</strong> for algorithmic benchmarking and GIS visualization. It is not an official emergency warning, forecast, or structural assessment of {damName}.
         </p>
       </div>
     </div>
@@ -54,7 +54,7 @@ export function BenchmarksView({ benchmarks }: { benchmarks: any[] }) {
     <div style={{ maxWidth: 960, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>
       <div style={headerStyle}>
         <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em' }}>Spatial Query Benchmarks</h1>
-        <p style={{ margin: '4px 0 0', fontSize: 13, color: '#475569' }}>Brute-force point-in-polygon checks vs. R-tree (STRtree) indexing on the Tehri flood extent.</p>
+        <p style={{ margin: '4px 0 0', fontSize: 13, color: '#475569' }}>Brute-force point-in-polygon checks vs. R-tree (STRtree) indexing on the active flood extent.</p>
       </div>
 
       <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 4, padding: 20, height: 320 }}>
