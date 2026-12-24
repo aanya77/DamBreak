@@ -1,3 +1,4 @@
+import { DamSearch, type ApiDam } from './DamSearch';
 import { DAMS } from '../data/dams';
 import type { DamProfile } from '../data/dams';
 
@@ -86,30 +87,32 @@ export function Navbar({ activeTab, onTabChange, selectedDam, onDamChange }: Nav
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <select
-          aria-label="Select Dam Basin"
-          value={selectedDam.id}
-          onChange={(e) => {
-            const found = DAMS.find((d) => d.id === e.target.value);
-            if (found) onDamChange(found);
-          }}
-          style={{
-            fontSize: 12,
-            fontFamily: "'IBM Plex Mono', monospace",
-            color: '#0f172a',
-            background: '#f8fafc',
-            border: '1px solid #cbd5e1',
-            borderRadius: 4,
-            padding: '5px 8px',
-            cursor: 'pointer',
-          }}
-        >
-          {DAMS.map((dam) => (
-            <option key={dam.id} value={dam.id}>
-              {dam.name} ({dam.status === 'simulated' ? 'Live' : 'Indexed'})
-            </option>
-          ))}
-        </select>
+        <DamSearch
+            selectedName={selectedDam.name}
+            onSelect={(dam: ApiDam) => {
+              const existing = DAMS.find(
+                (d) =>
+                  d.id === dam.id ||
+                  d.name.toLowerCase() === dam.name.toLowerCase() ||
+                  (dam.id === 'UA34VH0012' && d.id === 'tehri')
+              );
+              if (existing) {
+                onDamChange(existing);
+                return;
+              }
+              onDamChange({
+                id: dam.id,
+                name: dam.name,
+                river: dam.river || dam.basin || 'River Basin',
+                state: dam.state || 'India',
+                coords: [dam.lat, dam.lon] as [number, number],
+                zoom: 12,
+                heightM: dam.height_m ?? 0,
+                status: dam.status === 'simulated' ? 'simulated' : 'planned',
+                notes: dam.purpose ? `Purpose: ${dam.purpose}` : 'Baseline coordinates indexed. Awaiting DEM crop & LISFLOOD-FP run.',
+              });
+            }}
+          />
 
         <a
           href="https://github.com/aanya77/DamBreak"
