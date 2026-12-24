@@ -4,7 +4,14 @@
 "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
 "features": [
 { "type": "Feature", "properties": { "name": "Nangal", "place": "town", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": null }, "geometry": { "type": "Point", "coordinates": [ 76.3754353, 31.3837484 ] } },
-{ "type": "Feature", "properties": { "name": "Nangal", "place": "town", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": null }, "geometry": { "type": "Point", "coordinates": [ 76.382966867848495, 31.389481739511581 ] } },
-{ "type": "Feature", "properties": { "name": "Naya Nangal", "place": "town", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": null }, "geometry": { "type": "Point", "coordinates": [ 76.354945590288921, 31.386635054574327 ] } }
+{ "type": "Feature", "properties": { "name": "Naya Nangal", "place": "suburb", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": null }, "geometry": { "type": "Point", "coordinates": [ 76.3454147, 31.3813717 ] } },
+{ "type": "Feature", "properties": { "name": "Santokhgarh", "place": "village", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": null }, "geometry": { "type": "Point", "coordinates": [ 76.3175624, 31.3527424 ] } },
+{ "type": "Feature", "properties": { "name": "Shahtalai", "place": "village", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": null }, "geometry": { "type": "Point", "coordinates": [ 76.5204698, 31.4522248 ] } },
+{ "type": "Feature", "properties": { "name": "Kalsera", "place": "village", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": null }, "geometry": { "type": "Point", "coordinates": [ 76.3446384, 31.3988179 ] } },
+{ "type": "Feature", "properties": { "name": "Mehatpur", "place": "hamlet", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": null }, "geometry": { "type": "Point", "coordinates": [ 76.3464244, 31.4089781 ] } },
+{ "type": "Feature", "properties": { "name": "Ajouli", "place": "village", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": null }, "geometry": { "type": "Point", "coordinates": [ 76.409287, 31.3253682 ] } },
+{ "type": "Feature", "properties": { "name": "Sanoli", "place": "town", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": null }, "geometry": { "type": "Point", "coordinates": [ 76.3404137, 31.3514389 ] } },
+{ "type": "Feature", "properties": { "name": "Nangal", "place": "town", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": null }, "geometry": { "type": "Point", "coordinates": [ 76.383865, 31.3917144 ] } },
+{ "type": "Feature", "properties": { "name": "Naya Nangal", "place": "town", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": null }, "geometry": { "type": "Point", "coordinates": [ 76.3548211, 31.3885492 ] } }
 ]
 }
