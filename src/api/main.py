@@ -60,6 +60,36 @@ DAM_ID_ALIASES = {
     "tehri": "baseline",
 }
 
+
+def _spherical_ring_area_m2(coords: list) -> float:
+    import math
+    if not coords or len(coords) < 3:
+        return 0.0
+    radius = 6_378_137.0
+    total = 0.0
+    n = len(coords)
+    for i in range(n):
+        lon1, lat1 = coords[i][0], coords[i][1]
+        lon2, lat2 = coords[(i + 1) % n][0], coords[(i + 1) % n][1]
+        total += (
+            math.radians(lon2 - lon1)
+            * (2.0 + math.sin(math.radians(lat1)) + math.sin(math.radians(lat2)))
+        )
+    return abs(total * radius * radius / 2.0)
+
+def _geojson_geom_area_m2(geom: dict) -> float:
+    gtype = (geom or {}).get("type")
+    coords = (geom or {}).get("coordinates") or []
+    if gtype == "Polygon":
+        if not coords:
+            return 0.0
+        outer = _spherical_ring_area_m2(coords[0])
+        holes = sum(_spherical_ring_area_m2(ring) for ring in coords[1:])
+        return max(0.0, outer - holes)
+    if gtype == "MultiPolygon":
+        return sum(_geojson_geom_area_m2({"type": "Polygon", "coordinates": poly}) for poly in coords)
+    return 0.0
+
 def _compute_flood_area_km2(flood_path: Path, dam_key: str) -> float | None:
     if not flood_path.exists():
         return None
@@ -82,7 +112,8 @@ def _compute_flood_area_km2(flood_path: Path, dam_key: str) -> float | None:
                 total_m2 += transform(to_utm, shape(geom)).area
         return round(total_m2 / 1_000_000.0, 4)
     except Exception:
-        return None
+        total_m2 = sum(_geojson_geom_area_m2(f.get('geometry')) for f in feats)
+        return round(total_m2 / 1_000_000.0, 4) if total_m2 > 0 else None
 
 def resolve_impact_dir(dam_id: str | None) -> Path:
     if not dam_id:
