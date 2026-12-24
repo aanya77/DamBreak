@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
+import { Navbar } from './components/Navbar';
+import type { TabId } from './components/Navbar';
+import { MethodologyView, BenchmarksView, ApiDocsView } from './components/Views';
 import {
   LineChart,
   Line,
@@ -31,6 +34,7 @@ interface BenchmarkRow {
 }
 
 export default function App() {
+  const [activeTab, setActiveTab] = useState<TabId>('overview');
   const mapRef = useRef<HTMLDivElement | null>(null);
   const leafletMap = useRef<L.Map | null>(null);
   const layerGroups = useRef<{
@@ -201,6 +205,11 @@ export default function App() {
   }, [layers]);
 
   return (
+    <div style={{ minHeight: '100vh', background: '#f8fafc', color: '#0f172a', fontFamily: 'Inter, system-ui, sans-serif' }}>
+      <Navbar activeTab={activeTab} onTabChange={setActiveTab} />
+      <main style={{ padding: '24px' }}>
+        <div style={{ display: activeTab === 'overview' ? 'block' : 'none' }}>
+
     <div style={{ fontFamily: 'Inter, system-ui, sans-serif', background: '#f8fafc', color: '#0f172a', minHeight: '100vh', padding: '16px 24px' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
         <div>
@@ -273,6 +282,12 @@ export default function App() {
           </p>
         </div>
       </div>
+    </div>
+        </div>
+        {activeTab === 'methodology' && <MethodologyView />}
+        {activeTab === 'benchmarks' && <BenchmarksView benchmarks={benchmarks} />}
+        {activeTab === 'api' && <ApiDocsView />}
+      </main>
     </div>
   );
 }
