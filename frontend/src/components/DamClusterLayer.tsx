@@ -14,6 +14,22 @@ interface DamClusterLayerProps {
 
 const API_BASE = 'https://hydroroute.onrender.com';
 
+function buildClusterLayer(options: Record<string, unknown>): L.FeatureGroup {
+  const g = globalThis as typeof globalThis & {
+    L?: typeof L & { markerClusterGroup?: (opts: Record<string, unknown>) => L.FeatureGroup };
+  };
+  if (!g.L) {
+    g.L = L;
+  }
+  const direct = (L as typeof L & { markerClusterGroup?: (opts: Record<string, unknown>) => L.FeatureGroup })
+    .markerClusterGroup;
+  const factory = typeof direct === "function" ? direct : g.L?.markerClusterGroup;
+  if (typeof factory === "function") {
+    return factory.call(g.L, options);
+  }
+  return L.featureGroup();
+}
+
 export function DamClusterLayer({
   map,
   filter,
@@ -40,7 +56,7 @@ export function DamClusterLayer({
   useEffect(() => {
     if (!map) return;
 
-    const clusterGroup = (L as any).markerClusterGroup({
+    const clusterGroup = buildClusterLayer({
       chunkedLoading: true,
       maxClusterRadius: 45,
       spiderfyOnMaxZoom: true,
