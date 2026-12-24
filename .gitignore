@@ -1,0 +1,23 @@
+# Python & virtual environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / React frontend
+frontend/node_modules/
+frontend/dist/
+
+# External compiled solver & cached raw data
+external/
+cache/
+data/raw/
+data/processed/
+data/roads/
+
+# Large simulation outputs (keep small maps/benchmarks docs if desired)
+results/simulations/
+*.tif
+*.asc
+*.wd
+*.elev

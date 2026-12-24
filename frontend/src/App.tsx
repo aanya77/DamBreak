@@ -1,0 +1,287 @@
+import { useEffect, useRef, useState } from 'react';
+import L from 'leaflet';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from 'recharts';
+
+const API = 'http://localhost:8000/api';
+
+interface Summary {
+  total_roads: number;
+  affected_roads: number;
+  total_settlements: number;
+  affected_settlements: number;
+  standard_route_edges: number;
+  flood_aware_route_edges: number;
+  dry_path_exists: boolean;
+}
+
+interface BenchmarkRow {
+  num_points: number;
+  brute_force_sec: number;
+  rtree_sec: number;
+  speedup_x: number;
+}
+
+export default function App() {
+  const mapRef = useRef<HTMLDivElement | null>(null);
+  const leafletMap = useRef<L.Map | null>(null);
+  const layerGroups = useRef<{
+    flood: L.LayerGroup;
+    roads: L.LayerGroup;
+    settlements: L.LayerGroup;
+    routes: L.LayerGroup;
+  } | null>(null);
+
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [benchmarks, setBenchmarks] = useState<BenchmarkRow[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [layers, setLayers] = useState({
+    flood: true,
+    roads: true,
+    settlements: true,
+    routes: true,
+  });
+
+  // Initialize Leaflet map once
+  useEffect(() => {
+    if (!mapRef.current || leafletMap.current) return;
+
+    const map = L.map(mapRef.current).setView([30.34, 78.49], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+    }).addTo(map);
+
+    layerGroups.current = {
+      flood: L.layerGroup().addTo(map),
+      roads: L.layerGroup().addTo(map),
+      settlements: L.layerGroup().addTo(map),
+      routes: L.layerGroup().addTo(map),
+    };
+    leafletMap.current = map;
+
+    return () => {
+      map.remove();
+      leafletMap.current = null;
+    };
+  }, []);
+
+  // Fetch data from FastAPI backend
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const [sumRes, benchRes, floodRes, roadsRes, placesRes, routesRes] =
+          await Promise.all([
+            fetch(`${API}/impact/summary`),
+            fetch(`${API}/benchmarks/spatial`),
+            fetch(`${API}/flood/extent`),
+            fetch(`${API}/impact/roads`),
+            fetch(`${API}/impact/settlements`),
+            fetch(`${API}/routes/evacuation`),
+          ]);
+
+        if (!sumRes.ok) throw new Error('Backend returned an error. Is FastAPI running on port 8000?');
+
+        setSummary(await sumRes.json());
+        setBenchmarks(await benchRes.json());
+
+        const floodData = await floodRes.json();
+        const roadsData = await roadsRes.json();
+        const placesData = await placesRes.json();
+        const routesData = await routesRes.json();
+
+        const groups = layerGroups.current;
+        if (!groups) return;
+
+        groups.flood.clearLayers();
+        groups.roads.clearLayers();
+        groups.settlements.clearLayers();
+        groups.routes.clearLayers();
+
+        // 1. Flood extent polygon
+        L.geoJSON(floodData, {
+          style: {
+            color: '#0284c7',
+            weight: 1,
+            fillColor: '#38bdf8',
+            fillOpacity: 0.45,
+          },
+        }).addTo(groups.flood);
+
+        // 2. Roads (red = flooded, gray = dry)
+        L.geoJSON(roadsData, {
+          style: (feature) => {
+            const flooded = feature?.properties?.flooded;
+            return {
+              color: flooded ? '#ef4444' : '#64748b',
+              weight: flooded ? 2.5 : 1.2,
+              opacity: flooded ? 0.9 : 0.6,
+            };
+          },
+          onEachFeature: (feature, layer) => {
+            const p = feature.properties || {};
+            layer.bindPopup(
+              `<strong>${p.name || 'Unnamed road'}</strong><br/>
+               Status: ${p.flooded ? 'Flooded' : 'Dry'}<br/>
+               Est. depth: ${p.est_depth_m ?? 'N/A'} m<br/>
+               Est. arrival: ${p.est_arrival_min ?? 'N/A'} min`
+            );
+          },
+        }).addTo(groups.roads);
+
+        // 3. Settlements
+        L.geoJSON(placesData, {
+          pointToLayer: (feature, latlng) => {
+            const flooded = feature?.properties?.flooded;
+            return L.circleMarker(latlng, {
+              radius: flooded ? 7 : 4,
+              fillColor: flooded ? '#dc2626' : '#16a34a',
+              color: '#ffffff',
+              weight: 1,
+              fillOpacity: 0.9,
+            });
+          },
+          onEachFeature: (feature, layer) => {
+            const p = feature.properties || {};
+            layer.bindPopup(
+              `<strong>${p.name || 'Unnamed settlement'}</strong> (${p.place || 'place'})<br/>
+               Status: ${p.flooded ? 'Potentially Affected' : 'Outside Flood Extent'}<br/>
+               Est. depth: ${p.est_depth_m ?? 'N/A'} m<br/>
+               Est. arrival: ${p.est_arrival_min ?? 'N/A'} min`
+            );
+          },
+        }).addTo(groups.settlements);
+
+        // 4. Evacuation routes
+        L.geoJSON(routesData, {
+          style: (feature) => {
+            const isSafe = feature?.properties?.route_type === 'flood_aware';
+            return {
+              color: isSafe ? '#10b981' : '#f59e0b',
+              weight: 4,
+              dashArray: isSafe ? undefined : '6, 6',
+            };
+          },
+          onEachFeature: (feature, layer) => {
+            const p = feature.properties || {};
+            layer.bindPopup(
+              `<strong>Route:</strong> ${p.route_type}<br/>
+               Segment length: ${Math.round(p.length_m || 0)} m<br/>
+               Flooded segment: ${p.flooded ? 'Yes' : 'No'}`
+            );
+          },
+        }).addTo(groups.routes);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to load data.');
+      }
+    }
+    loadData();
+  }, []);
+
+  // Toggle layers on/off
+  useEffect(() => {
+    const map = leafletMap.current;
+    const groups = layerGroups.current;
+    if (!map || !groups) return;
+
+    (Object.keys(layers) as Array<keyof typeof layers>).forEach((key) => {
+      if (layers[key]) {
+        if (!map.hasLayer(groups[key])) groups[key].addTo(map);
+      } else {
+        if (map.hasLayer(groups[key])) map.removeLayer(groups[key]);
+      }
+    });
+  }, [layers]);
+
+  return (
+    <div style={{ fontFamily: 'system-ui, sans-serif', background: '#0f172a', color: '#f8fafc', minHeight: '100vh', padding: '16px 24px' }}>
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
+        <div>
+          <h1 style={{ margin: 0, fontSize: 22 }}>DamBreak — Tehri Dam Flood Analysis Dashboard</h1>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: '#94a3b8' }}>
+            LISFLOOD-FP 8.1.0 + Copernicus GLO-30 + OpenStreetMap + Custom Dijkstra &amp; STRtree Benchmarks
+          </p>
+        </div>
+        <span style={{ background: '#78350f', color: '#fde68a', padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600 }}>
+          HYPOTHETICAL RESEARCH SCENARIO · NOT AN EMERGENCY WARNING
+        </span>
+      </header>
+
+      {error && (
+        <div style={{ background: '#7f1d1d', color: '#fecaca', padding: 12, borderRadius: 8, marginBottom: 12 }}>
+          {error}
+        </div>
+      )}
+
+      {/* Summary Cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 16 }}>
+        <Card title="Affected Roads" value={summary ? `${summary.affected_roads} / ${summary.total_roads}` : '—'} accent="#ef4444" />
+        <Card title="Affected Settlements" value={summary ? `${summary.affected_settlements} / ${summary.total_settlements}` : '—'} accent="#f97316" />
+        <Card title="Standard Dijkstra Route" value={summary ? `${summary.standard_route_edges} edges` : '—'} accent="#f59e0b" />
+        <Card
+          title="Flood-Aware Dry Path"
+          value={summary ? (summary.dry_path_exists ? `${summary.flood_aware_route_edges} edges` : 'None (isolated)') : '—'}
+          accent={summary?.dry_path_exists ? '#10b981' : '#ef4444'}
+        />
+      </div>
+
+      {/* Layer Controls */}
+      <div style={{ display: 'flex', gap: 16, marginBottom: 10, fontSize: 13 }}>
+        {(['flood', 'roads', 'settlements', 'routes'] as const).map((k) => (
+          <label key={k} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <input
+              type="checkbox"
+              checked={layers[k]}
+              onChange={(e) => setLayers((prev) => ({ ...prev, [k]: e.target.checked }))}
+            />
+            {k.charAt(0).toUpperCase() + k.slice(1)}
+          </label>
+        ))}
+      </div>
+
+      {/* Main Layout: Map + Benchmark Chart */}
+      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 16 }}>
+        <div ref={mapRef} style={{ height: 500, borderRadius: 10, overflow: 'hidden', border: '1px solid #334155' }} />
+
+        <div style={{ background: '#1e293b', borderRadius: 10, padding: 16, border: '1px solid #334155', display: 'flex', flexDirection: 'column' }}>
+          <h2 style={{ margin: '0 0 8px', fontSize: 16 }}>Spatial Query Benchmark</h2>
+          <p style={{ margin: '0 0 12px', fontSize: 12, color: '#94a3b8' }}>
+            Brute Force vs. R-tree (STRtree) execution time on Tehri flood extent.
+          </p>
+          <div style={{ flex: 1, minHeight: 300 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={benchmarks}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                <XAxis dataKey="num_points" stroke="#94a3b8" fontSize={12} />
+                <YAxis stroke="#94a3b8" fontSize={12} unit="s" />
+                <Tooltip contentStyle={{ background: '#0f172a', border: '1px solid #334155' }} />
+                <Legend />
+                <Line type="monotone" dataKey="brute_force_sec" name="Brute Force (s)" stroke="#ef4444" strokeWidth={2} />
+                <Line type="monotone" dataKey="rtree_sec" name="R-tree STRtree (s)" stroke="#38bdf8" strokeWidth={2} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+          <p style={{ margin: '10px 0 0', fontSize: 11, color: '#94a3b8' }}>
+            Note: With 1 vectorized flood polygon, STRtree lookup overhead slightly exceeds brute force. Indexing shines with hundreds/thousands of polygons.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Card({ title, value, accent }: { title: string; value: string; accent: string }) {
+  return (
+    <div style={{ background: '#1e293b', borderRadius: 10, padding: '12px 16px', borderLeft: `4px solid ${accent}` }}>
+      <div style={{ fontSize: 12, color: '#94a3b8' }}>{title}</div>
+      <div style={{ fontSize: 20, fontWeight: 700, marginTop: 4 }}>{value}</div>
+    </div>
+  );
+}
