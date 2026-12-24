@@ -1,8 +1,13 @@
+import { DAMS } from '../data/dams';
+import type { DamProfile } from '../data/dams';
+
 export type TabId = 'overview' | 'methodology' | 'benchmarks' | 'api';
 
 interface NavbarProps {
   activeTab: TabId;
   onTabChange: (tab: TabId) => void;
+  selectedDam: DamProfile;
+  onDamChange: (dam: DamProfile) => void;
 }
 
 const TABS: { id: TabId; label: string }[] = [
@@ -12,7 +17,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'api', label: 'API & Stack' },
 ];
 
-export function Navbar({ activeTab, onTabChange }: NavbarProps) {
+export function Navbar({ activeTab, onTabChange, selectedDam, onDamChange }: NavbarProps) {
   return (
     <nav
       style={{
@@ -21,13 +26,13 @@ export function Navbar({ activeTab, onTabChange }: NavbarProps) {
         alignItems: 'center',
         borderBottom: '1px solid #e2e8f0',
         background: '#ffffff',
-        padding: '0 24px',
-        height: 58,
+        padding: '0 20px',
+        minHeight: 56,
         flexWrap: 'wrap',
         gap: 12,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
         <div
           onClick={() => onTabChange('overview')}
           style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
@@ -36,8 +41,8 @@ export function Navbar({ activeTab, onTabChange }: NavbarProps) {
             style={{
               width: 24,
               height: 24,
-              borderRadius: 6,
-              background: '#0f4c81',
+              borderRadius: 4,
+              background: '#0f172a',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -49,12 +54,12 @@ export function Navbar({ activeTab, onTabChange }: NavbarProps) {
           >
             H
           </span>
-          <span style={{ fontSize: 16, fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em' }}>
+          <span style={{ fontSize: 15, fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em' }}>
             HydroRoute
           </span>
         </div>
 
-        <div style={{ display: 'flex', gap: 4 }}>
+        <div style={{ display: 'flex', gap: 2 }}>
           {TABS.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -62,11 +67,11 @@ export function Navbar({ activeTab, onTabChange }: NavbarProps) {
                 key={tab.id}
                 onClick={() => onTabChange(tab.id)}
                 style={{
-                  background: active ? '#f1f5f9' : 'transparent',
+                  background: 'transparent',
                   color: active ? '#0f172a' : '#64748b',
                   border: 'none',
-                  borderRadius: 6,
-                  padding: '6px 12px',
+                  borderBottom: active ? '2px solid #0f4c81' : '2px solid transparent',
+                  padding: '16px 12px',
                   fontSize: 13,
                   fontWeight: active ? 600 : 500,
                   cursor: 'pointer',
@@ -80,10 +85,32 @@ export function Navbar({ activeTab, onTabChange }: NavbarProps) {
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-        <span style={{ fontSize: 11, color: '#64748b', fontFamily: "'IBM Plex Mono', monospace" }}>
-          Tehri Dam • Bhagirathi River
-        </span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <select
+          aria-label="Select Dam Basin"
+          value={selectedDam.id}
+          onChange={(e) => {
+            const found = DAMS.find((d) => d.id === e.target.value);
+            if (found) onDamChange(found);
+          }}
+          style={{
+            fontSize: 12,
+            fontFamily: "'IBM Plex Mono', monospace",
+            color: '#0f172a',
+            background: '#f8fafc',
+            border: '1px solid #cbd5e1',
+            borderRadius: 4,
+            padding: '5px 8px',
+            cursor: 'pointer',
+          }}
+        >
+          {DAMS.map((dam) => (
+            <option key={dam.id} value={dam.id}>
+              {dam.name} ({dam.status === 'simulated' ? 'Live' : 'Indexed'})
+            </option>
+          ))}
+        </select>
+
         <a
           href="https://github.com/aanya77/DamBreak"
           target="_blank"
@@ -94,9 +121,9 @@ export function Navbar({ activeTab, onTabChange }: NavbarProps) {
             color: '#0f172a',
             textDecoration: 'none',
             border: '1px solid #e2e8f0',
-            borderRadius: 6,
+            borderRadius: 4,
             padding: '5px 10px',
-            background: '#f8fafc',
+            background: '#ffffff',
           }}
         >
           GitHub ↗

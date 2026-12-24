@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { Navbar } from './components/Navbar';
+import { DAMS } from './data/dams';
+import type { DamProfile } from './data/dams';
 import type { TabId } from './components/Navbar';
 import { MethodologyView, BenchmarksView, ApiDocsView } from './components/Views';
 import {
@@ -35,6 +37,13 @@ interface BenchmarkRow {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('overview');
+  const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
+
+  useEffect(() => {
+    if (leafletMap.current) {
+      leafletMap.current.flyTo(selectedDam.coords, selectedDam.zoom, { duration: 1.1 });
+    }
+  }, [selectedDam]);
   const mapRef = useRef<HTMLDivElement | null>(null);
   const leafletMap = useRef<L.Map | null>(null);
   const layerGroups = useRef<{
@@ -206,14 +215,14 @@ export default function App() {
 
   return (
     <div style={{ minHeight: '100vh', background: '#f8fafc', color: '#0f172a', fontFamily: 'Inter, system-ui, sans-serif' }}>
-      <Navbar activeTab={activeTab} onTabChange={setActiveTab} />
+      <Navbar activeTab={activeTab} onTabChange={setActiveTab} selectedDam={selectedDam} onDamChange={setSelectedDam} />
       <main style={{ padding: '24px' }}>
         <div style={{ display: activeTab === 'overview' ? 'block' : 'none' }}>
 
     <div style={{ fontFamily: 'Inter, system-ui, sans-serif', background: '#f8fafc', color: '#0f172a', minHeight: '100vh', padding: '16px 24px' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em' }}>Tehri Basin Inundation & Routing</h1>
+          <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, color: '#0f172a', letterSpacing: '-0.02em' }}>{selectedDam.name} — {selectedDam.river} ({selectedDam.state})</h1>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: '#475569' }}>
             LISFLOOD-FP 8.1.0 + Copernicus GLO-30 + OpenStreetMap + Custom Dijkstra &amp; STRtree Benchmarks
           </p>
@@ -257,7 +266,12 @@ export default function App() {
 
       {/* Main Layout: Map + Benchmark Chart */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 16 }}>
-        <div ref={mapRef} style={{ height: 520, borderRadius: 8, overflow: 'hidden', border: '1px solid #e2e8f0' }} />
+        {selectedDam.status !== 'simulated' && (
+              <div style={{ marginBottom: 12, padding: '10px 14px', background: '#f1f5f9', borderLeft: '3px solid #0f4c81', fontSize: 13, color: '#334155', fontFamily: "'IBM Plex Mono', monospace" }}>
+                [{selectedDam.id.toUpperCase()}] Height: {selectedDam.heightM}m · Status: INDEXED · {selectedDam.notes}
+              </div>
+            )}
+            <div ref={mapRef} style={{ height: 520, borderRadius: 8, overflow: 'hidden', border: '1px solid #e2e8f0' }} />
 
         <div style={{ background: '#ffffff', borderRadius: 10, padding: 16, border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column' }}>
           <h2 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 600, color: '#0f172a' }}>Spatial Query Benchmark</h2>
