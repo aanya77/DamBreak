@@ -59,7 +59,7 @@ export default function App() {
     if (!mapRef.current || leafletMap.current) return;
 
     const map = L.map(mapRef.current).setView([30.34, 78.49], 12);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
     }).addTo(map);
 
@@ -257,7 +257,7 @@ export default function App() {
 
       {/* Main Layout: Map + Benchmark Chart */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 16 }}>
-        <div ref={mapRef} style={{ height: 'calc(100vh - 210px)', minHeight: 500, borderRadius: 8, overflow: 'hidden', border: '1px solid #e2e8f0' }} />
+        <div ref={mapRef} style={{ height: 520, borderRadius: 8, overflow: 'hidden', border: '1px solid #e2e8f0' }} />
 
         <div style={{ background: '#ffffff', borderRadius: 10, padding: 16, border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column' }}>
           <h2 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 600, color: '#0f172a' }}>Spatial Query Benchmark</h2>
