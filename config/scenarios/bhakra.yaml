@@ -1,0 +1,29 @@
+id: "bhakra"
+name: "Bhakra Dam"
+river: "Sutlej River"
+state: "Himachal Pradesh"
+height_m: 226.0
+status: "indexed"
+latitude: 31.4113
+longitude: 76.4339
+target_crs: "EPSG:32643"
+bbox_wgs84: [76.35, 31.34, 76.50, 31.45]
+
+dem:
+  source: "Copernicus GLO-30"
+  target_resolution_m: 30
+  raw_path: "data/raw/bhakra_dem_raw.tif"
+  processed_tif: "data/processed/bhakra_dem_utm.tif"
+  processed_asc: "data/processed/bhakra_dem.asc"
+
+simulation:
+  executable: "external/lisflood-fp/lisflood/build/lisflood"
+  output_dir: "results/simulations/bhakra"
+  sim_name: "bhakra_baseline"
+  sim_time_sec: 3600
+  initial_tstep_sec: 1.0
+  saveint_sec: 300
+  massint_sec: 60
+  fpfric: 0.04
+  solver: "acceleration"
+  flood_depth_threshold_m: 0.1

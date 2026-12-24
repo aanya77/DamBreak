@@ -1,0 +1,41 @@
+project:
+  name: DamBreak
+  study_region: Tehri Dam, Uttarakhand (Bhagirathi River)
+  disclaimer: "Hypothetical research simulation only. Not an official forecast or emergency warning."
+
+location:
+  dam_name: Tehri Dam
+  latitude: 30.37778
+  longitude: 78.48056
+  # Projected CRS: UTM Zone 44N (units in meters, required by LISFLOOD-FP)
+  target_crs: "EPSG:32644"
+  # Small manageable bounding box [west, south, east, north] in WGS84 (EPSG:4326)
+  # Covers Tehri Dam and a section downstream along the Bhagirathi River
+  bbox_wgs84: [78.44, 30.28, 78.55, 30.40]
+
+dem:
+  source: "Copernicus GLO-30"
+  target_resolution_m: 30
+  raw_path: "data/raw/tehri_dem_raw.tif"
+  processed_tif: "data/processed/tehri_dem_utm.tif"
+  processed_asc: "data/processed/tehri_dem.asc"
+
+simulation:
+  # Hypothetical research inputs — not actual structural/operational data
+  executable: "external/lisflood-fp/lisflood/build/lisflood"
+  output_dir: "results/simulations/baseline"
+  sim_name: "tehri_baseline"
+  sim_time_sec: 3600        # 1 hour simulated time for initial testing
+  initial_tstep_sec: 1.0
+  saveint_sec: 300          # Save flood map every 5 minutes (300 s)
+  massint_sec: 60           # Save mass-balance log every 60 s
+  fpfric: 0.04              # Default Manning's roughness coefficient (rough valley)
+  solver: "acceleration"    # Standard 2D inertial/acceleration solver
+  flood_depth_threshold_m: 0.1
+
+breach_assumptions:
+  # Explicit hypothetical inflow hydrograph parameters (for initial point-source test)
+  type: "hypothetical_triangular_hydrograph"
+  peak_discharge_m3s: 15000.0
+  time_to_peak_sec: 600.0
+  recession_time_sec: 2400.0

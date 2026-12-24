@@ -96,3 +96,30 @@ def get_spatial_benchmark():
         raise HTTPException(status_code=404, detail="spatial_benchmark.csv not found")
     df = pd.read_csv(BENCHMARK_CSV)
     return df.to_dict(orient="records")
+
+
+# --- Multi-dam scenario registry ---
+@app.get("/api/dams")
+def list_dams():
+    from pathlib import Path
+    import yaml
+
+    scenarios_dir = Path("config/scenarios")
+    dams = []
+    if scenarios_dir.exists():
+        for path in sorted(scenarios_dir.glob("*.yaml")):
+            data = yaml.safe_load(path.read_text()) or {}
+            sim_dir = Path(data.get("simulation", {}).get("output_dir", ""))
+            dams.append({
+                "id": data.get("id", path.stem),
+                "name": data.get("name", path.stem.title()),
+                "river": data.get("river", "Unknown"),
+                "state": data.get("state", "India"),
+                "latitude": data.get("latitude"),
+                "longitude": data.get("longitude"),
+                "target_crs": data.get("target_crs"),
+                "bbox_wgs84": data.get("bbox_wgs84"),
+                "height_m": data.get("height_m"),
+                "status": "simulated" if sim_dir.exists() and any(sim_dir.iterdir()) else data.get("status", "indexed"),
+            })
+    return {"count": len(dams), "dams": dams}
