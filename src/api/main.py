@@ -93,16 +93,19 @@ def _geojson_geom_area_m2(geom: dict) -> float:
 def _compute_flood_area_km2(flood_path: Path, dam_key: str) -> float | None:
     if not flood_path.exists():
         return None
+    import json
     try:
-        import json
-        from pyproj import Transformer
-        from shapely.geometry import shape
-        from shapely.ops import transform
-
         data = json.loads(flood_path.read_text(encoding="utf-8"))
         feats = data.get("features") or []
         if not feats:
             return None
+    except Exception:
+        return None
+    try:
+        from pyproj import Transformer
+        from shapely.geometry import shape
+        from shapely.ops import transform
+
         epsg = "EPSG:32643" if dam_key == "bhakra" else "EPSG:32644"
         to_utm = Transformer.from_crs("EPSG:4326", epsg, always_xy=True).transform
         total_m2 = 0.0
@@ -112,7 +115,7 @@ def _compute_flood_area_km2(flood_path: Path, dam_key: str) -> float | None:
                 total_m2 += transform(to_utm, shape(geom)).area
         return round(total_m2 / 1_000_000.0, 4)
     except Exception:
-        total_m2 = sum(_geojson_geom_area_m2(f.get('geometry')) for f in feats)
+        total_m2 = sum(_geojson_geom_area_m2(f.get("geometry")) for f in feats)
         return round(total_m2 / 1_000_000.0, 4) if total_m2 > 0 else None
 
 def resolve_impact_dir(dam_id: str | None) -> Path:
