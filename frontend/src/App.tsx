@@ -240,12 +240,12 @@ export default function App() {
 
       {/* Summary Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 16 }}>
-        <Card title="Affected Roads" value={summary ? `${summary.affected_roads} / ${summary.total_roads}` : '—'} accent="#ef4444" />
-        <Card title="Affected Settlements" value={summary ? `${summary.affected_settlements} / ${summary.total_settlements}` : '—'} accent="#f97316" />
-        <Card title="Standard Dijkstra Route" value={summary ? `${summary.standard_route_edges} edges` : '—'} accent="#f59e0b" />
+        <Card title="Affected Roads" value={selectedDam.status === 'simulated' && summary ? `${summary.affected_roads} / ${summary.total_roads}` : '—'} accent={selectedDam.status === 'simulated' ? '#ef4444' : '#94a3b8'} />
+        <Card title="Affected Settlements" value={selectedDam.status === 'simulated' && summary ? `${summary.affected_settlements} / ${summary.total_settlements}` : '—'} accent={selectedDam.status === 'simulated' ? '#f97316' : '#94a3b8'} />
+        <Card title="Standard Dijkstra Route" value={selectedDam.status === 'simulated' && summary ? `${summary.standard_route_edges} edges` : '—'} accent={selectedDam.status === 'simulated' ? '#f59e0b' : '#94a3b8'} />
         <Card
           title="Flood-Aware Dry Path"
-          value={summary ? (summary.dry_path_exists ? `${summary.flood_aware_route_edges} edges` : 'None (isolated)') : '—'}
+          value={selectedDam.status === 'simulated' && summary ? (summary.dry_path_exists ? `${summary.flood_aware_route_edges} edges` : 'None (isolated)') : 'Not Simulated'}
           accent={selectedDam.status === 'simulated' ? (summary?.dry_path_exists ? '#10b981' : '#ef4444') : '#94a3b8'}
         />
       </div>
