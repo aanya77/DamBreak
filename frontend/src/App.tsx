@@ -18,7 +18,6 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 
 interface Summary {
   dam_id?: string;
@@ -126,14 +125,15 @@ const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
       let placesData = null;
       let routesData = null;
 
-      try {
+      const remoteApiBase = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
+      if (remoteApiBase) try {
         const [sumRes, benchRes, fRes, rRes, pRes, rtRes] = await Promise.all([
-          fetch(`${API}/impact/summary?dam_id=${encodeURIComponent(selectedDam.id)}`),
-          fetch(`${API}/benchmarks/spatial?dam_id=${encodeURIComponent(selectedDam.id)}`),
-          fetch(`${API}/flood/extent?dam_id=${encodeURIComponent(selectedDam.id)}`),
-          fetch(`${API}/impact/roads?dam_id=${encodeURIComponent(selectedDam.id)}`),
-          fetch(`${API}/impact/settlements?dam_id=${encodeURIComponent(selectedDam.id)}`),
-          fetch(`${API}/routes/evacuation?dam_id=${encodeURIComponent(selectedDam.id)}`),
+          fetch(`${remoteApiBase}/api/impact/summary?dam_id=${encodeURIComponent(selectedDam.id)}`),
+          fetch(`${remoteApiBase}/api/benchmarks/spatial?dam_id=${encodeURIComponent(selectedDam.id)}`),
+          fetch(`${remoteApiBase}/api/flood/extent?dam_id=${encodeURIComponent(selectedDam.id)}`),
+          fetch(`${remoteApiBase}/api/impact/roads?dam_id=${encodeURIComponent(selectedDam.id)}`),
+          fetch(`${remoteApiBase}/api/impact/settlements?dam_id=${encodeURIComponent(selectedDam.id)}`),
+          fetch(`${remoteApiBase}/api/routes/evacuation?dam_id=${encodeURIComponent(selectedDam.id)}`),
         ]);
 
         if (sumRes.ok) nextSummary = await sumRes.json();
