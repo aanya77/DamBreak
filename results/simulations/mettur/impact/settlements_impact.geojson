@@ -3,8 +3,23 @@
 "name": "settlements_impact",
 "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
 "features": [
-{ "type": "Feature", "properties": { "node": 101, "name": "Mettur Downstream Town", "place": "town", "flooded": true, "est_depth_m": 3.8, "est_arrival_min": 21.0 }, "geometry": { "type": "Point", "coordinates": [ 77.80667, 11.80306 ] } },
-{ "type": "Feature", "properties": { "node": 100, "name": "Mettur Left Bank Village", "place": "village", "flooded": true, "est_depth_m": 2.9, "est_arrival_min": 34.0 }, "geometry": { "type": "Point", "coordinates": [ 77.70767, 11.79606 ] } },
-{ "type": "Feature", "properties": { "node": 103, "name": "Mettur Ridge Shelter", "place": "hamlet", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": 0.0 }, "geometry": { "type": "Point", "coordinates": [ 77.82867, 11.86256 ] } }
+{ "type": "Feature", "properties": { "name": "Mettur Sector 1", "place": "town", "flooded": true, "est_depth_m": 1.5 }, "geometry": { "type": "Point", "coordinates": [ 77.809586060545527, 11.795658299448224 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 2", "place": "village", "flooded": true, "est_depth_m": 2.4 }, "geometry": { "type": "Point", "coordinates": [ 77.786935731648001, 11.792315958853584 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 3", "place": "village", "flooded": false, "est_depth_m": 0.0 }, "geometry": { "type": "Point", "coordinates": [ 77.845131554186082, 11.788972831451373 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 4", "place": "village", "flooded": false, "est_depth_m": 0.0 }, "geometry": { "type": "Point", "coordinates": [ 77.763685260259379, 11.785628917911932 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 5", "place": "village", "flooded": true, "est_depth_m": 5.1 }, "geometry": { "type": "Point", "coordinates": [ 77.821879948833953, 11.782291379696304 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 6", "place": "town", "flooded": false, "est_depth_m": 0.0 }, "geometry": { "type": "Point", "coordinates": [ 77.799230572900797, 11.778948907993477 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 7", "place": "village", "flooded": true, "est_depth_m": 2.4 }, "geometry": { "type": "Point", "coordinates": [ 77.857423413589075, 11.775605650404485 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 8", "place": "village", "flooded": false, "est_depth_m": 0.0 }, "geometry": { "type": "Point", "coordinates": [ 77.775980932866077, 11.77226160759963 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 9", "place": "village", "flooded": false, "est_depth_m": 0.0 }, "geometry": { "type": "Point", "coordinates": [ 77.834172640931797, 11.768923932682489 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 10", "place": "village", "flooded": true, "est_depth_m": 5.1 }, "geometry": { "type": "Point", "coordinates": [ 77.811524216856952, 11.765581330038106 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 11", "place": "town", "flooded": true, "est_depth_m": 1.5 }, "geometry": { "type": "Point", "coordinates": [ 77.869714079217218, 11.762237942428897 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 12", "place": "village", "flooded": false, "est_depth_m": 0.0 }, "geometry": { "type": "Point", "coordinates": [ 77.788275407226152, 11.75889377052512 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 13", "place": "village", "flooded": true, "est_depth_m": 3.3 }, "geometry": { "type": "Point", "coordinates": [ 77.84646413830464, 11.755555959073382 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 14", "place": "village", "flooded": true, "est_depth_m": 4.2 }, "geometry": { "type": "Point", "coordinates": [ 77.823816664982033, 11.752213225654014 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 15", "place": "village", "flooded": false, "est_depth_m": 0.0 }, "geometry": { "type": "Point", "coordinates": [ 77.882003552535721, 11.748869708191092 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 16", "place": "town", "flooded": true, "est_depth_m": 1.5 }, "geometry": { "type": "Point", "coordinates": [ 77.800568684805185, 11.745525407354835 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 17", "place": "village", "flooded": true, "est_depth_m": 2.4 }, "geometry": { "type": "Point", "coordinates": [ 77.858754442417748, 11.74218745953536 ] } },
+{ "type": "Feature", "properties": { "name": "Mettur Sector 18", "place": "village", "flooded": false, "est_depth_m": 0.0 }, "geometry": { "type": "Point", "coordinates": [ 77.836107918741362, 11.738844595507519 ] } }
 ]
 }

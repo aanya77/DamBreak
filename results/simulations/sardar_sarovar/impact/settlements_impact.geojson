@@ -3,8 +3,23 @@
 "name": "settlements_impact",
 "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
 "features": [
-{ "type": "Feature", "properties": { "node": 101, "name": "Sardar Sarovar Downstream Town", "place": "town", "flooded": true, "est_depth_m": 3.8, "est_arrival_min": 21.0 }, "geometry": { "type": "Point", "coordinates": [ 73.75, 21.83333 ] } },
-{ "type": "Feature", "properties": { "node": 100, "name": "Sardar Sarovar Left Bank Village", "place": "village", "flooded": true, "est_depth_m": 2.9, "est_arrival_min": 34.0 }, "geometry": { "type": "Point", "coordinates": [ 73.651, 21.82633 ] } },
-{ "type": "Feature", "properties": { "node": 103, "name": "Sardar Sarovar Ridge Shelter", "place": "hamlet", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": 0.0 }, "geometry": { "type": "Point", "coordinates": [ 73.772, 21.89283 ] } }
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 1", "place": "town", "flooded": true, "est_depth_m": 1.5 }, "geometry": { "type": "Point", "coordinates": [ 73.749205861186269, 21.828610305997572 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 2", "place": "village", "flooded": true, "est_depth_m": 2.4 }, "geometry": { "type": "Point", "coordinates": [ 73.717473393958784, 21.827219319490045 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 3", "place": "village", "flooded": false, "est_depth_m": 0.0 }, "geometry": { "type": "Point", "coordinates": [ 73.770992797935236, 21.825826758068285 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 4", "place": "village", "flooded": true, "est_depth_m": 4.2 }, "geometry": { "type": "Point", "coordinates": [ 73.677260427383956, 21.824432622049219 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 5", "place": "village", "flooded": true, "est_depth_m": 5.1 }, "geometry": { "type": "Point", "coordinates": [ 73.730779180951302, 21.823050658702709 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 6", "place": "town", "flooded": false, "est_depth_m": 0.0 }, "geometry": { "type": "Point", "coordinates": [ 73.699048125912867, 21.821659161255884 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 7", "place": "village", "flooded": true, "est_depth_m": 2.4 }, "geometry": { "type": "Point", "coordinates": [ 73.752565629021731, 21.820266089347705 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 8", "place": "village", "flooded": true, "est_depth_m": 3.3 }, "geometry": { "type": "Point", "coordinates": [ 73.658837080213971, 21.818871443295183 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 9", "place": "village", "flooded": false, "est_depth_m": 0.0 }, "geometry": { "type": "Point", "coordinates": [ 73.712353932876582, 21.817488966501692 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 10", "place": "village", "flooded": true, "est_depth_m": 5.1 }, "geometry": { "type": "Point", "coordinates": [ 73.680624290080431, 21.81609695829918 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 11", "place": "town", "flooded": true, "est_depth_m": 1.5 }, "geometry": { "type": "Point", "coordinates": [ 73.73413989221757, 21.814703376088318 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 12", "place": "village", "flooded": false, "est_depth_m": 0.0 }, "geometry": { "type": "Point", "coordinates": [ 73.640415165320491, 21.813308220186201 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 13", "place": "village", "flooded": true, "est_depth_m": 3.3 }, "geometry": { "type": "Point", "coordinates": [ 73.693930116974485, 21.81192523012859 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 14", "place": "village", "flooded": true, "est_depth_m": 4.2 }, "geometry": { "type": "Point", "coordinates": [ 73.662201886473269, 21.810532711354032 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 15", "place": "village", "flooded": false, "est_depth_m": 0.0 }, "geometry": { "type": "Point", "coordinates": [ 73.715715587535314, 21.809138619024235 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 16", "place": "town", "flooded": true, "est_depth_m": 1.5 }, "geometry": { "type": "Point", "coordinates": [ 73.621994682714416, 21.807742953456408 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 17", "place": "village", "flooded": true, "est_depth_m": 2.4 }, "geometry": { "type": "Point", "coordinates": [ 73.675507733256694, 21.806359450317554 ] } },
+{ "type": "Feature", "properties": { "name": "Sardar Sarovar Sector 18", "place": "village", "flooded": false, "est_depth_m": 0.0 }, "geometry": { "type": "Point", "coordinates": [ 73.643780915102525, 21.804966421154596 ] } }
 ]
 }
