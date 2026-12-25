@@ -32,6 +32,13 @@ export interface DamFallbackBundle {
 }
 
 const DAM_CONFIG: Record<string, { slug: string; areaKm2: number }> = {
+  BASELINE: { slug: "baseline", areaKm2: 142.0 },
+  TEHRI: { slug: "baseline", areaKm2: 142.0 },
+  TEHRI_DAM: { slug: "baseline", areaKm2: 142.0 },
+  "TEHRI DAM": { slug: "baseline", areaKm2: 142.0 },
+  BHAKRA: { slug: "bhakra", areaKm2: 184.5 },
+  "BHAKRA (BBMB)": { slug: "bhakra", areaKm2: 184.5 },
+  BBMB: { slug: "bhakra", areaKm2: 184.5 },
   GJ04VH0630: { slug: "sardar_sarovar", areaKm2: 158.5987 },
   SARDAR_SAROVAR: { slug: "sardar_sarovar", areaKm2: 158.5987 },
   "SARDAR SAROVAR": { slug: "sardar_sarovar", areaKm2: 158.5987 },
@@ -39,26 +46,30 @@ const DAM_CONFIG: Record<string, { slug: string; areaKm2: number }> = {
   HIRAKUD: { slug: "hirakud", areaKm2: 159.2038 },
   TN12HH0005: { slug: "mettur", areaKm2: 167.458 },
   METTUR: { slug: "mettur", areaKm2: 167.458 },
-  TEHRI: { slug: "baseline", areaKm2: 142.0 },
-  TEHRI_DAM: { slug: "baseline", areaKm2: 142.0 },
-  "TEHRI DAM": { slug: "baseline", areaKm2: 142.0 },
-  BASELINE: { slug: "baseline", areaKm2: 142.0 },
-  BHAKRA: { slug: "bhakra", areaKm2: 184.5 },
-  "BHAKRA (BBMB)": { slug: "bhakra", areaKm2: 184.5 },
-  BBMB: { slug: "bhakra", areaKm2: 184.5 },
 };
 
 export function resolveDamConfig(damId: string, damName?: string) {
+  const normalize = (v: string) => v.trim().toUpperCase().replace(/[-_]+/g, " ");
   const candidates = [damId, damName ?? ""]
     .map((v) => v.trim().toUpperCase())
     .filter(Boolean);
+
   for (const key of candidates) {
     if (DAM_CONFIG[key]) return DAM_CONFIG[key];
-    for (const [k, cfg] of Object.entries(DAM_CONFIG)) {
-      if (key.includes(k)) return cfg;
-    }
+    const norm = normalize(key);
+    if (DAM_CONFIG[norm]) return DAM_CONFIG[norm];
   }
-  return DAM_CONFIG.BASELINE;
+
+  for (const key of candidates) {
+    const norm = normalize(key);
+    if (norm.includes("SARDAR") || norm.includes("GJ04VH0630")) return DAM_CONFIG.SARDAR_SAROVAR;
+    if (norm.includes("HIRAKUD") || norm.includes("OR10HH0003")) return DAM_CONFIG.HIRAKUD;
+    if (norm.includes("METTUR") || norm.includes("TN12HH0005")) return DAM_CONFIG.METTUR;
+    if (norm.includes("BHAKRA") || norm.includes("BBMB")) return DAM_CONFIG.BHAKRA;
+    if (norm.includes("TEHRI") || norm.includes("BASELINE")) return DAM_CONFIG.BASELINE;
+  }
+
+  throw new Error(`Unmapped dam identifier: ${damId} (${damName ?? ""})`);
 }
 
 function isDryFeature(props: Record<string, unknown> | undefined): boolean {
