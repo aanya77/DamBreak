@@ -1,0 +1,39 @@
+project:
+  name: DamBreak
+  study_region: Tehri Dam, Uttarakhand (Bhagirathi River)
+  disclaimer: Hypothetical research simulation only. Not an official forecast or emergency
+    warning.
+location:
+  dam_name: Tehri Dam
+  latitude: 30.37778
+  longitude: 78.48056
+  target_crs: EPSG:32643
+  bbox_wgs84:
+  - 73.5
+  - 21.58333
+  - 74.0
+  - 22.08333
+dem:
+  source: Copernicus GLO-30
+  target_resolution_m: 30
+  raw_path: data/raw/tehri_dem_raw.tif
+  processed_tif: data/processed/tehri_dem_utm.tif
+  processed_asc: data/processed/tehri_dem.asc
+simulation:
+  executable: external/lisflood-fp/lisflood/build/lisflood
+  output_dir: results/simulations/sardar_sarovar
+  sim_name: tehri_baseline
+  sim_time_sec: 3600
+  initial_tstep_sec: 1.0
+  saveint_sec: 300
+  massint_sec: 60
+  fpfric: 0.04
+  solver: acceleration
+  flood_depth_threshold_m: 0.1
+breach_assumptions:
+  type: hypothetical_triangular_hydrograph
+  peak_discharge_m3s: 15000.0
+  time_to_peak_sec: 600.0
+  recession_time_sec: 2400.0
+dam_id: GJ04VH0630
+name: Sardar Sarovar

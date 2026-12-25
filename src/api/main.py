@@ -54,6 +54,12 @@ DAM_ID_ALIASES = {
     "bhakra (bbmb)": "bhakra",
     "bhakra dam": "bhakra",
     "bhakra": "bhakra",
+    "tn12hh0005": "mettur",
+    "mettur": "mettur",
+    "or10hh0003": "hirakud",
+    "hirakud": "hirakud",
+    "gj04vh0630": "sardar_sarovar",
+    "sardar sarovar": "sardar_sarovar",
     "ua34vh0012": "baseline",
     "tehri dam": "baseline",
     "tehri hpp": "baseline",
@@ -106,7 +112,7 @@ def _compute_flood_area_km2(flood_path: Path, dam_key: str) -> float | None:
         from shapely.geometry import shape
         from shapely.ops import transform
 
-        epsg = "EPSG:32643" if dam_key == "bhakra" else "EPSG:32644"
+        epsg = "EPSG:32643" if dam_key in {"bhakra", "sardar_sarovar"} else "EPSG:32644"
         to_utm = Transformer.from_crs("EPSG:4326", epsg, always_xy=True).transform
         total_m2 = 0.0
         for f in feats:

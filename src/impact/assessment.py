@@ -10,7 +10,26 @@ import yaml
 ox.settings.requests_timeout = 60
 ox.settings.log_console = True
 ox.settings.use_cache = True
-ox.settings.overpass_url = 'https://overpass-api.de/api'
+ox.settings.overpass_url = 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+ox.settings.timeout = 180
+
+
+OVERPASS_MIRRORS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+]
+
+def _ox_call_with_mirrors(fn, *args, **kwargs):
+    last_err = None
+    for url in OVERPASS_MIRRORS:
+        ox.settings.overpass_url = url
+        try:
+            return fn(*args, **kwargs)
+        except Exception as exc:
+            last_err = exc
+            print(f"[WARN] Overpass mirror failed ({url}): {exc}")
+    raise last_err
 
 def sample_raster_at_points(raster_path: Path, gdf_utm: gpd.GeoDataFrame) -> np.ndarray:
     """Sample a GeoTIFF at point geometries (or centroids of lines/polygons)."""
@@ -47,7 +66,7 @@ def run_impact_assessment(config_path: str='config/scenario.yaml') -> None:
         roads_utm = gpd.read_file(roads_cache)
     else:
         print('[DOWNLOADING] OSM drivable road network for Tehri bbox...')
-        G = ox.graph_from_bbox(bbox=(west, south, east, north), network_type='drive')
+        G = _ox_call_with_mirrors(ox.graph_from_bbox, bbox=(west, south, east, north), network_type='drive')
         _, edges = ox.graph_to_gdfs(G)
         roads_utm = edges.reset_index().to_crs(target_crs)
         keep_cols = [c for c in ['u', 'v', 'key', 'name', 'highway', 'length', 'geometry'] if c in roads_utm.columns]
@@ -61,8 +80,8 @@ def run_impact_assessment(config_path: str='config/scenario.yaml') -> None:
         places_utm = gpd.read_file(places_cache)
     else:
         print('[DOWNLOADING] OSM settlements for Tehri bbox...')
-        tags = {'place': ['village', 'town', 'hamlet', 'suburb', 'city']}
-        places = ox.features_from_bbox(bbox=(west, south, east, north), tags=tags)
+        tags = {'place': ['city', 'town', 'village', 'hamlet', 'suburb', 'locality', 'isolated_dwelling', 'neighbourhood']}
+        places = _ox_call_with_mirrors(ox.features_from_bbox, bbox=(west, south, east, north), tags=tags)
         places_utm = places.reset_index().to_crs(target_crs)
         places_utm['geometry'] = places_utm.geometry.centroid
         keep_cols = [c for c in ['name', 'place', 'geometry'] if c in places_utm.columns]
@@ -79,7 +98,7 @@ def run_impact_assessment(config_path: str='config/scenario.yaml') -> None:
     wet_mask = (depth_arr >= threshold).astype(np.uint8)
     flood_polys = [shape(geom) for geom, val in shapes(wet_mask, mask=wet_mask == 1, transform=transform) if val == 1]
     flood_gdf = gpd.GeoDataFrame(geometry=flood_polys, crs=crs)
-    flood_union = flood_gdf.geometry.unary_union
+    flood_union = flood_gdf.geometry.union_all()
     roads_utm['flooded'] = roads_utm.geometry.intersects(flood_union)
     roads_utm['est_depth_m'] = np.round(sample_raster_at_points(max_depth_tif, roads_utm), 2)
     roads_utm['est_arrival_min'] = np.round(sample_raster_at_points(arrival_tif, roads_utm) / 60.0, 1)
