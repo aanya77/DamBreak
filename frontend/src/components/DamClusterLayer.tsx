@@ -12,7 +12,7 @@ interface DamClusterLayerProps {
   onSelectDam: (dam: ApiDam) => void;
 }
 
-const API_BASE = 'https://hydroroute.onrender.com';
+const API_BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
 
 function buildClusterLayer(options: Record<string, unknown>): L.FeatureGroup {
   const g = globalThis as typeof globalThis & {
@@ -40,7 +40,7 @@ export function DamClusterLayer({
 
   useEffect(() => {
     let active = true;
-    fetch(`${API_BASE}/api/dams/markers`)
+    API_BASE ? fetch(`${API_BASE}/api/dams/markers`) : Promise.resolve(new Response(null, { status: 204 }))
       .then((r) => r.json())
       .then((data) => {
         if (active && Array.isArray(data.markers)) {
