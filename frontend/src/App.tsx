@@ -104,7 +104,7 @@ const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
             fetch(`${API}/routes/evacuation?dam_id=${encodeURIComponent(selectedDam.id)}`),
           ]);
 
-        const { summary: fallbackSummary } = await safeFetchImpactSummary(selectedDam.id, API_BASE); setSummary(fallbackSummary); return;
+        const { summary: fallbackSummary } = await safeFetchImpactSummary(selectedDam.id, API_BASE); setSummary(fallbackSummary); setError(null); return;
 
         setSummary(await sumRes.json());
         setBenchmarks(await benchRes.json());
@@ -237,7 +237,7 @@ if (!groups) return;
         </span>
       </header>
 
-      {error && (
+      {error && !summary && (
         <div style={{ background: '#7f1d1d', color: '#fecaca', padding: 12, borderRadius: 8, marginBottom: 12 }}>
           {error}
         </div>
