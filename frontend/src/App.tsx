@@ -181,7 +181,7 @@ if (!groups) return;
         // 4. Evacuation routes
         L.geoJSON(routesData, {
           style: (feature) => {
-            const isSafe = feature?.properties?.route_type === 'flood_aware';
+            const isSafe = ['flood_aware', 'flood_aware_dry'].includes(String(feature?.properties?.route_type || '')) || Boolean(feature?.properties?.dry_path);
             return {
               color: isSafe ? '#10b981' : '#f59e0b',
               weight: 4,
@@ -246,12 +246,12 @@ if (!groups) return;
 
       {/* Summary Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 16 }}>
-        <Card title="Affected Roads" value={selectedDam.status === 'simulated' && summary ? `${summary.affected_roads} / ${summary.total_roads}` : '—'} accent={selectedDam.status === 'simulated' ? '#ef4444' : '#94a3b8'} />
-        <Card title="Affected Settlements" value={selectedDam.status === 'simulated' && summary ? `${summary.affected_settlements} / ${summary.total_settlements}` : '—'} accent={selectedDam.status === 'simulated' ? '#f97316' : '#94a3b8'} />
-        <Card title="Standard Dijkstra Route" value={selectedDam.status === 'simulated' && summary ? `${summary.standard_route_edges} edges` : '—'} accent={selectedDam.status === 'simulated' ? '#f59e0b' : '#94a3b8'} />
+        <Card title="Affected Roads" value={selectedDam.status === 'simulated' && summary && (!summary.dam_id || summary.dam_id === selectedDam.id) ? `${summary.affected_roads} / ${summary.total_roads}` : '—'} accent={selectedDam.status === 'simulated' ? '#ef4444' : '#94a3b8'} />
+        <Card title="Affected Settlements" value={selectedDam.status === 'simulated' && summary && (!summary.dam_id || summary.dam_id === selectedDam.id) ? `${summary.affected_settlements} / ${summary.total_settlements}` : '—'} accent={selectedDam.status === 'simulated' ? '#f97316' : '#94a3b8'} />
+        <Card title="Standard Dijkstra Route" value={selectedDam.status === 'simulated' && summary && (!summary.dam_id || summary.dam_id === selectedDam.id) ? `${summary.standard_route_edges} edges` : '—'} accent={selectedDam.status === 'simulated' ? '#f59e0b' : '#94a3b8'} />
         <Card
           title="Flood-Aware Dry Path"
-          value={selectedDam.status === 'simulated' && summary ? (summary.dry_path_exists ? `${summary.flood_aware_route_edges} edges` : 'None (isolated)') : 'Not Simulated'}
+          value={selectedDam.status === 'simulated' && summary && (!summary.dam_id || summary.dam_id === selectedDam.id) ? (summary.dry_path_exists ? `${summary.flood_aware_route_edges} edges` : 'None (isolated)') : 'Not Simulated'}
           accent={selectedDam.status === 'simulated' ? (summary?.dry_path_exists ? '#10b981' : '#ef4444') : '#94a3b8'}
         />
       </div>
