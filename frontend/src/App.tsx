@@ -1,3 +1,4 @@
+import { safeFetchImpactSummary } from "./lib/safeDamFetch";
 import { DamClusterLayer, type ClusterFilter } from './components/DamClusterLayer';
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
@@ -38,7 +39,8 @@ interface BenchmarkRow {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('overview');
-  const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
+  const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
+const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
 
   useEffect(() => {
     if (leafletMap.current) {
@@ -102,7 +104,7 @@ export default function App() {
             fetch(`${API}/routes/evacuation?dam_id=${encodeURIComponent(selectedDam.id)}`),
           ]);
 
-        if (!sumRes.ok) throw new Error('Backend returned an error. Is FastAPI running on port 8000?');
+        const { summary: fallbackSummary } = await safeFetchImpactSummary(selectedDam.id, API_BASE); setSummary(fallbackSummary); return;
 
         setSummary(await sumRes.json());
         setBenchmarks(await benchRes.json());
@@ -114,11 +116,12 @@ export default function App() {
 
         const groups = layerGroups.current;
         if (!groups) return;
+if (!groups) return;
 
-        groups.flood.clearLayers();
-        groups.roads.clearLayers();
-        groups.settlements.clearLayers();
-        groups.routes.clearLayers();
+        groups?.flood?.clearLayers();
+        groups?.roads?.clearLayers();
+        groups?.settlements?.clearLayers();
+        groups?.routes?.clearLayers();
 
         // 1. Flood extent polygon
         L.geoJSON(floodData, {
@@ -128,7 +131,7 @@ export default function App() {
             fillColor: '#38bdf8',
             fillOpacity: 0.45,
           },
-        }).addTo(groups.flood);
+        }).addTo(groups!.flood);
 
         // 2. Roads (red = flooded, gray = dry)
         L.geoJSON(roadsData, {
@@ -149,7 +152,7 @@ export default function App() {
                Est. arrival: ${p.est_arrival_min ?? 'N/A'} min`
             );
           },
-        }).addTo(groups.roads);
+        }).addTo(groups!.roads);
 
         // 3. Settlements
         L.geoJSON(placesData, {
@@ -172,7 +175,7 @@ export default function App() {
                Est. arrival: ${p.est_arrival_min ?? 'N/A'} min`
             );
           },
-        }).addTo(groups.settlements);
+        }).addTo(groups!.settlements);
 
         // 4. Evacuation routes
         L.geoJSON(routesData, {
@@ -192,7 +195,7 @@ export default function App() {
                Flooded segment: ${p.flooded ? 'Yes' : 'No'}`
             );
           },
-        }).addTo(groups.routes);
+        }).addTo(groups!.routes);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load data.');
       }
