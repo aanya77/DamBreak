@@ -21,6 +21,7 @@ import {
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 
 interface Summary {
+  dam_id?: string;
   total_roads: number;
   affected_roads: number;
   total_settlements: number;
@@ -104,7 +105,7 @@ const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
             fetch(`${API}/routes/evacuation?dam_id=${encodeURIComponent(selectedDam.id)}`),
           ]);
 
-        const { summary: fallbackSummary } = await safeFetchImpactSummary(selectedDam.id, API_BASE); setSummary(fallbackSummary); setError(null); return;
+        const { summary: fallbackSummary } = await safeFetchImpactSummary(selectedDam.id, API_BASE); setSummary({ ...fallbackSummary, dam_id: selectedDam.id }); setError(null); return;
 
         setSummary(await sumRes.json());
         setBenchmarks(await benchRes.json());
@@ -216,7 +217,7 @@ if (!groups) return;
         if (map.hasLayer(groups[key])) map.removeLayer(groups[key]);
       }
     });
-  }, [layers]);
+  }, [layers, selectedDam.id]);
 
   return (
     <div style={{ minHeight: '100vh', background: '#f8fafc', color: '#0f172a', fontFamily: 'Inter, system-ui, sans-serif' }}>
