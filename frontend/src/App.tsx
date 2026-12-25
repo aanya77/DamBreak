@@ -94,113 +94,131 @@ const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
   // Fetch data from FastAPI backend
   useEffect(() => {
     async function loadData() {
+      const slugById: Record<string, string> = {
+        baseline: "baseline",
+        tehri: "baseline",
+        bhakra: "bhakra",
+        GJ04VH0630: "sardar_sarovar",
+        sardar_sarovar: "sardar_sarovar",
+        OR10HH0003: "hirakud",
+        hirakud: "hirakud",
+        TN12HH0005: "mettur",
+        mettur: "mettur",
+      };
+      const slug = slugById[selectedDam.id] || selectedDam.id.toLowerCase();
+
+      const fetchJsonOrNull = async (url: string) => {
+        try {
+          const r = await fetch(url);
+          if (!r.ok) return null;
+          return await r.json();
+        } catch {
+          return null;
+        }
+      };
+
+      let nextSummary = null;
+      let floodData = null;
+      let roadsData = null;
+      let placesData = null;
+      let routesData = null;
+
       try {
-        const [sumRes, benchRes, floodRes, roadsRes, placesRes, routesRes] =
-          await Promise.all([
-            fetch(`${API}/impact/summary?dam_id=${encodeURIComponent(selectedDam.id)}`),
-            fetch(`${API}/benchmarks/spatial?dam_id=${encodeURIComponent(selectedDam.id)}`),
-            fetch(`${API}/flood/extent?dam_id=${encodeURIComponent(selectedDam.id)}`),
-            fetch(`${API}/impact/roads?dam_id=${encodeURIComponent(selectedDam.id)}`),
-            fetch(`${API}/impact/settlements?dam_id=${encodeURIComponent(selectedDam.id)}`),
-            fetch(`${API}/routes/evacuation?dam_id=${encodeURIComponent(selectedDam.id)}`),
-          ]);
+        const [sumRes, benchRes, fRes, rRes, pRes, rtRes] = await Promise.all([
+          fetch(`${API}/impact/summary?dam_id=${encodeURIComponent(selectedDam.id)}`),
+          fetch(`${API}/benchmarks/spatial?dam_id=${encodeURIComponent(selectedDam.id)}`),
+          fetch(`${API}/flood/extent?dam_id=${encodeURIComponent(selectedDam.id)}`),
+          fetch(`${API}/impact/roads?dam_id=${encodeURIComponent(selectedDam.id)}`),
+          fetch(`${API}/impact/settlements?dam_id=${encodeURIComponent(selectedDam.id)}`),
+          fetch(`${API}/routes/evacuation?dam_id=${encodeURIComponent(selectedDam.id)}`),
+        ]);
 
-        const { summary: fallbackSummary } = await safeFetchImpactSummary(selectedDam.id, API_BASE); setSummary({ ...fallbackSummary, dam_id: selectedDam.id }); setError(null); return;
+        if (sumRes.ok) nextSummary = await sumRes.json();
+        if (benchRes.ok && !cancelled) setBenchmarks(await benchRes.json());
+        if (fRes.ok) floodData = await fRes.json();
+        if (rRes.ok) roadsData = await rRes.json();
+        if (pRes.ok) placesData = await pRes.json();
+        if (rtRes.ok) routesData = await rtRes.json();
+      } catch {
+        // Offline / Vercel static mode
+      }
 
-        setSummary(await sumRes.json());
-        setBenchmarks(await benchRes.json());
+      if (!nextSummary || !floodData || !roadsData || !placesData || !routesData) {
+        const bundle = await safeFetchImpactSummary(selectedDam.id, API_BASE, selectedDam.name);
+        if (cancelled) return;
+        nextSummary = nextSummary ?? { ...bundle.summary, dam_id: selectedDam.id };
+        floodData = floodData ?? bundle.layers.flood ?? (await fetchJsonOrNull(`/results/simulations/${slug}/impact/flood_extent.geojson`));
+        roadsData = roadsData ?? bundle.layers.roads ?? (await fetchJsonOrNull(`/results/simulations/${slug}/impact/roads_impact.geojson`));
+        placesData = placesData ?? bundle.layers.settlements ?? (await fetchJsonOrNull(`/results/simulations/${slug}/impact/settlements_impact.geojson`));
+        routesData = routesData ?? bundle.layers.routes ?? (await fetchJsonOrNull(`/results/simulations/${slug}/impact/evacuation_routes.geojson`));
+      }
 
-        const floodData = await floodRes.json();
-        const roadsData = await roadsRes.json();
-        const placesData = await placesRes.json();
-        const routesData = await routesRes.json();
+      if (cancelled) return;
+      setSummary({ ...nextSummary, dam_id: selectedDam.id });
+      setError(null);
 
-        const groups = layerGroups.current;
-        if (!groups) return;
-if (!groups) return;
+      const groups = layerGroups.current;
+      if (!groups) return;
 
-        groups?.flood?.clearLayers();
-        groups?.roads?.clearLayers();
-        groups?.settlements?.clearLayers();
-        groups?.routes?.clearLayers();
+      groups.flood.clearLayers();
+      groups.roads.clearLayers();
+      groups.settlements.clearLayers();
+      groups.routes.clearLayers();
 
-        // 1. Flood extent polygon
-        L.geoJSON(floodData, {
-          style: {
-            color: '#0284c7',
-            weight: 1,
-            fillColor: '#38bdf8',
-            fillOpacity: 0.45,
-          },
-        }).addTo(groups!.flood);
+      const boundsList: L.LatLngBounds[] = [];
 
-        // 2. Roads (red = flooded, gray = dry)
-        L.geoJSON(roadsData, {
-          style: (feature) => {
-            const flooded = feature?.properties?.flooded;
-            return {
-              color: flooded ? '#ef4444' : '#64748b',
-              weight: flooded ? 2.5 : 1.2,
-              opacity: flooded ? 0.9 : 0.6,
-            };
-          },
-          onEachFeature: (feature, layer) => {
-            const p = feature.properties || {};
-            layer.bindPopup(
-              `<strong>${p.name || 'Unnamed road'}</strong><br/>
-               Status: ${p.flooded ? 'Flooded' : 'Dry'}<br/>
-               Est. depth: ${p.est_depth_m ?? 'N/A'} m<br/>
-               Est. arrival: ${p.est_arrival_min ?? 'N/A'} min`
-            );
-          },
-        }).addTo(groups!.roads);
+      if (floodData?.features?.length) {
+        const layer = L.geoJSON(floodData, {
+          style: { color: "#2563eb", fillColor: "#3b82f6", fillOpacity: 0.25, weight: 2 },
+        }).addTo(groups.flood);
+        if (layer.getBounds().isValid()) boundsList.push(layer.getBounds());
+      }
 
-        // 3. Settlements
-        L.geoJSON(placesData, {
-          pointToLayer: (feature, latlng) => {
-            const flooded = feature?.properties?.flooded;
-            return L.circleMarker(latlng, {
-              radius: flooded ? 7 : 4,
-              fillColor: flooded ? '#dc2626' : '#16a34a',
-              color: '#ffffff',
+      if (roadsData?.features?.length) {
+        const layer = L.geoJSON(roadsData, {
+          style: (f: any) => ({
+            color: f?.properties?.flooded ? "#ef4444" : "#64748b",
+            weight: f?.properties?.flooded ? 3 : 1.5,
+          }),
+        }).addTo(groups.roads);
+        if (layer.getBounds().isValid()) boundsList.push(layer.getBounds());
+      }
+
+      if (placesData?.features?.length) {
+        const layer = L.geoJSON(placesData, {
+          pointToLayer: (f: any, latlng: L.LatLng) =>
+            L.circleMarker(latlng, {
+              radius: 5,
+              color: "#ffffff",
               weight: 1,
+              fillColor: f?.properties?.flooded ? "#f97316" : "#0ea5e9",
               fillOpacity: 0.9,
-            });
-          },
-          onEachFeature: (feature, layer) => {
-            const p = feature.properties || {};
-            layer.bindPopup(
-              `<strong>${p.name || 'Unnamed settlement'}</strong> (${p.place || 'place'})<br/>
-               Status: ${p.flooded ? 'Potentially Affected' : 'Outside Flood Extent'}<br/>
-               Est. depth: ${p.est_depth_m ?? 'N/A'} m<br/>
-               Est. arrival: ${p.est_arrival_min ?? 'N/A'} min`
-            );
-          },
-        }).addTo(groups!.settlements);
+            }),
+        }).addTo(groups.settlements);
+        if (layer.getBounds().isValid()) boundsList.push(layer.getBounds());
+      }
 
-        // 4. Evacuation routes
-        L.geoJSON(routesData, {
-          style: (feature) => {
-            const isSafe = ['flood_aware', 'flood_aware_dry'].includes(String(feature?.properties?.route_type || '')) || Boolean(feature?.properties?.dry_path);
+      if (routesData?.features?.length) {
+        const layer = L.geoJSON(routesData, {
+          style: (f: any) => {
+            const rt = String(f?.properties?.route_type || "");
+            const isSafe = ["flood_aware", "flood_aware_dry"].includes(rt) || Boolean(f?.properties?.dry_path);
             return {
-              color: isSafe ? '#10b981' : '#f59e0b',
+              color: isSafe ? "#10b981" : "#f59e0b",
               weight: 4,
-              dashArray: isSafe ? undefined : '6, 6',
+              dashArray: isSafe ? undefined : "6, 6",
             };
           },
-          onEachFeature: (feature, layer) => {
-            const p = feature.properties || {};
-            layer.bindPopup(
-              `<strong>Route:</strong> ${p.route_type}<br/>
-               Segment length: ${Math.round(p.length_m || 0)} m<br/>
-               Flooded segment: ${p.flooded ? 'Yes' : 'No'}`
-            );
-          },
-        }).addTo(groups!.routes);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load data.');
+        }).addTo(groups.routes);
+        if (layer.getBounds().isValid()) boundsList.push(layer.getBounds());
+      }
+
+      if (leafletMap.current && boundsList.length > 0) {
+        const merged = boundsList.slice(1).reduce((acc, b) => acc.extend(b), boundsList[0]);
+        if (merged.isValid()) leafletMap.current.fitBounds(merged.pad(0.08));
       }
     }
+
     loadData();
   }, [selectedDam.id]);
 
