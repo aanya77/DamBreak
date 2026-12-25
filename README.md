@@ -2,7 +2,7 @@
 
 Interactive dam-break flood impact and evacuation routing platform covering **5 major Indian dams**: Tehri, Bhakra, Sardar Sarovar, Hirakud, and Mettur.
 
-**[Live Demo (Vercel)](https://hydro-route-git-main-aanya-d42a.vercel.app)**
+**[HydroRoute](https://hydro-route-git-main-aanya-d42a.vercel.app)**
 
 ## Features
 - **Interactive Leaflet Maps:** Toggle flood extent, affected roads, settlements, and evacuation routes per dam.
