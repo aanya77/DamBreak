@@ -30,7 +30,7 @@ export const DAMS: DamProfile[] = [
     coords: [31.4113, 76.4339],
     zoom: 12,
     heightM: 226,
-    status: 'planned',
+    status: 'simulated',
     notes: 'Baseline coordinates indexed. Awaiting Copernicus GLO-30 crop & LISFLOOD-FP run.',
   },
   {
