@@ -41,7 +41,7 @@ export const DAMS: DamProfile[] = [
     coords: [21.8304, 73.7495],
     zoom: 12,
     heightM: 163,
-    status: 'planned',
+    status: 'simulated',
     notes: 'Baseline coordinates indexed. Awaiting Copernicus GLO-30 crop & LISFLOOD-FP run.',
   },
   {
@@ -52,7 +52,7 @@ export const DAMS: DamProfile[] = [
     coords: [21.5297, 83.8698],
     zoom: 11,
     heightM: 60.96,
-    status: 'planned',
+    status: 'simulated',
     notes: 'Baseline coordinates indexed. Awaiting Copernicus GLO-30 crop & LISFLOOD-FP run.',
   },
   {
@@ -63,7 +63,7 @@ export const DAMS: DamProfile[] = [
     coords: [9.5284, 77.1444],
     zoom: 12,
     heightM: 53.6,
-    status: 'planned',
+    status: 'simulated',
     notes: 'Baseline coordinates indexed. Awaiting Copernicus GLO-30 crop & LISFLOOD-FP run.',
   },
 ];
