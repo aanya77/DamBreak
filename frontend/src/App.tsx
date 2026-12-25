@@ -17,6 +17,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts';
+import { OverviewDashboard } from './components/OverviewDashboard';
 
 
 interface Summary {
@@ -41,6 +42,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
 const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
+  const [viewMode, setViewMode] = useState<'overview' | 'detail'>('overview');
 
   useEffect(() => {
     if (leafletMap.current) {
@@ -240,8 +242,38 @@ const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
     });
   }, [layers, selectedDam.id]);
 
+  if (viewMode === 'overview') {
+    return (
+      <OverviewDashboard
+        onSelectDam={(dam) => {
+          setSelectedDam(dam);
+          setViewMode('detail');
+        }}
+      />
+    );
+  }
+
   return (
     <div style={{ minHeight: '100vh', background: '#f8fafc', color: '#0f172a', fontFamily: 'Inter, system-ui, sans-serif' }}>
+      <div style={{ padding: '10px 20px', borderBottom: '1px solid #e2e8f0', background: '#fff', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <button
+          onClick={() => setViewMode('overview')}
+          style={{
+            padding: '5px 12px',
+            borderRadius: 6,
+            border: '1px solid #cbd5e1',
+            background: '#f8fafc',
+            color: '#0f172a',
+            cursor: 'pointer',
+            fontSize: 13,
+            fontWeight: 600,
+          }}
+        >
+          ← All Dams
+        </button>
+        <span style={{ fontSize: 13, color: '#64748b' }}>{selectedDam.name} — {selectedDam.river} ({selectedDam.state})</span>
+      </div>
+
       <Navbar activeTab={activeTab} onTabChange={setActiveTab} selectedDam={selectedDam} onDamChange={setSelectedDam} />
       <main style={{ padding: '24px' }}>
         <div style={{ display: activeTab === 'overview' ? 'block' : 'none' }}>
