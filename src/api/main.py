@@ -174,7 +174,11 @@ def get_impact_summary(dam_id: str | None = None):
     affected_roads = sum(1 for f in roads if f["properties"].get("flooded"))
     affected_settlements = sum(1 for f in settlements if f["properties"].get("flooded"))
     std_route = [f for f in routes if f["properties"].get("route_type") == "standard_dijkstra"]
-    safe_route = [f for f in routes if f["properties"].get("route_type") == "flood_aware"]
+    safe_route = [
+        f for f in routes
+        if f["properties"].get("route_type") in ("flood_aware", "flood_aware_dry")
+        or bool(f["properties"].get("flood_aware") or f["properties"].get("dry_path"))
+    ]
 
     return {
         "total_roads": len(roads),
