@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "flood_extent",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "dam_id": "OR10HH0003", "scenario": "hirakud", "flooded": true }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 83.98528, 21.50267 ], [ 83.98528, 21.56567 ], [ 83.76528, 21.56567 ], [ 83.76528, 21.50267 ], [ 83.98528, 21.50267 ] ] ] } }
+]
+}

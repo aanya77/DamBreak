@@ -1,0 +1,10 @@
+{
+"type": "FeatureCollection",
+"name": "roads_impact",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "u": 100, "v": 101, "length_m": 1800.0, "name": "Hirakud NH Corridor", "highway": "primary", "flooded": true, "est_depth_m": 4.6, "est_arrival_min": 16.0 }, "geometry": { "type": "LineString", "coordinates": [ [ 83.77628, 21.52717 ], [ 83.87528, 21.53417 ] ] } },
+{ "type": "Feature", "properties": { "u": 101, "v": 102, "length_m": 2100.0, "name": "Hirakud Downstream Link", "highway": "primary", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": 0.0 }, "geometry": { "type": "LineString", "coordinates": [ [ 83.87528, 21.53417 ], [ 83.97428, 21.54467 ] ] } },
+{ "type": "Feature", "properties": { "u": 101, "v": 103, "length_m": 1500.0, "name": "Hirakud Highland Evacuation Road", "highway": "secondary", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": 0.0 }, "geometry": { "type": "LineString", "coordinates": [ [ 83.87528, 21.53417 ], [ 83.89728, 21.59367 ] ] } }
+]
+}

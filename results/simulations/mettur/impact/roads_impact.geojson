@@ -1,0 +1,10 @@
+{
+"type": "FeatureCollection",
+"name": "roads_impact",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "u": 100, "v": 101, "length_m": 1800.0, "name": "Mettur NH Corridor", "highway": "primary", "flooded": true, "est_depth_m": 4.6, "est_arrival_min": 16.0 }, "geometry": { "type": "LineString", "coordinates": [ [ 77.70767, 11.79606 ], [ 77.80667, 11.80306 ] ] } },
+{ "type": "Feature", "properties": { "u": 101, "v": 102, "length_m": 2100.0, "name": "Mettur Downstream Link", "highway": "primary", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": 0.0 }, "geometry": { "type": "LineString", "coordinates": [ [ 77.80667, 11.80306 ], [ 77.90567, 11.81356 ] ] } },
+{ "type": "Feature", "properties": { "u": 101, "v": 103, "length_m": 1500.0, "name": "Mettur Highland Evacuation Road", "highway": "secondary", "flooded": false, "est_depth_m": 0.0, "est_arrival_min": 0.0 }, "geometry": { "type": "LineString", "coordinates": [ [ 77.80667, 11.80306 ], [ 77.82867, 11.86256 ] ] } }
+]
+}
