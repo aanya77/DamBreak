@@ -12,6 +12,9 @@ export interface ImpactSummary {
 }
 
 const DAM_SLUGS: Record<string, { slug: string; areaKm2: number }> = {
+  TEHRI: { slug: "baseline", areaKm2: 142.0 },
+  BHAKRA: { slug: "bhakra", areaKm2: 184.5 },
+  BBMB: { slug: "bhakra", areaKm2: 184.5 },
   GJ04VH0630: { slug: "sardar_sarovar", areaKm2: 158.5987 },
   OR10HH0003: { slug: "hirakud", areaKm2: 159.2038 },
   TN12HH0005: { slug: "mettur", areaKm2: 167.458 },
