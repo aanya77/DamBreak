@@ -58,6 +58,7 @@ const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
     routes: L.LayerGroup;
   } | null>(null);
 
+  const loadIdRef = useRef(0);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [benchmarks, setBenchmarks] = useState<BenchmarkRow[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -93,6 +94,8 @@ const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
 
   // Fetch data from FastAPI backend
   useEffect(() => {
+    const reqId = ++loadIdRef.current;
+    const isStale = () => loadIdRef.current !== reqId;
     async function loadData() {
       const slugById: Record<string, string> = {
         baseline: "baseline",
@@ -134,7 +137,7 @@ const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
         ]);
 
         if (sumRes.ok) nextSummary = await sumRes.json();
-        if (benchRes.ok && !cancelled) setBenchmarks(await benchRes.json());
+        if (benchRes.ok && !isStale()) setBenchmarks(await benchRes.json());
         if (fRes.ok) floodData = await fRes.json();
         if (rRes.ok) roadsData = await rRes.json();
         if (pRes.ok) placesData = await pRes.json();
@@ -145,7 +148,7 @@ const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
 
       if (!nextSummary || !floodData || !roadsData || !placesData || !routesData) {
         const bundle = await safeFetchImpactSummary(selectedDam.id, API_BASE, selectedDam.name);
-        if (cancelled) return;
+        if (isStale()) return;
         nextSummary = nextSummary ?? { ...bundle.summary, dam_id: selectedDam.id };
         floodData = floodData ?? bundle.layers.flood ?? (await fetchJsonOrNull(`/results/simulations/${slug}/impact/flood_extent.geojson`));
         roadsData = roadsData ?? bundle.layers.roads ?? (await fetchJsonOrNull(`/results/simulations/${slug}/impact/roads_impact.geojson`));
@@ -153,7 +156,7 @@ const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
         routesData = routesData ?? bundle.layers.routes ?? (await fetchJsonOrNull(`/results/simulations/${slug}/impact/evacuation_routes.geojson`));
       }
 
-      if (cancelled) return;
+      if (isStale()) return;
       setSummary({ ...nextSummary, dam_id: selectedDam.id });
       setError(null);
 
