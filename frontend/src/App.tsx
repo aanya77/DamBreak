@@ -1,3 +1,4 @@
+import { getFallbackBenchmarks } from './data/benchmarks';
 import { safeFetchImpactSummary } from "./lib/safeDamFetch";
 import { DamClusterLayer, type ClusterFilter } from './components/DamClusterLayer';
 import { useEffect, useRef, useState } from 'react';
@@ -110,7 +111,7 @@ const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
       const slug = slugById[selectedDam.id] || selectedDam.id.toLowerCase();
 
       const fetchJsonOrNull = async (url: string) => {
-        try {
+    try {
           const r = await fetch(url);
           if (!r.ok) return null;
           return await r.json();
@@ -119,7 +120,8 @@ const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
         }
       };
 
-      let nextSummary = null;
+      let benchLoaded = false;
+    let nextSummary = null;
       let floodData = null;
       let roadsData = null;
       let placesData = null;
@@ -137,7 +139,13 @@ const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
         ]);
 
         if (sumRes.ok) nextSummary = await sumRes.json();
-        if (benchRes.ok && !isStale()) setBenchmarks(await benchRes.json());
+        if (benchRes.ok && !isStale()) {
+        const rows = await benchRes.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          setBenchmarks(rows);
+          benchLoaded = true;
+        }
+      }
         if (fRes.ok) floodData = await fRes.json();
         if (rRes.ok) roadsData = await rRes.json();
         if (pRes.ok) placesData = await pRes.json();
@@ -158,6 +166,9 @@ const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
 
       if (isStale()) return;
       setSummary({ ...nextSummary, dam_id: selectedDam.id });
+      if (!benchLoaded && !isStale()) {
+        setBenchmarks(getFallbackBenchmarks(selectedDam.id));
+      }
       setError(null);
 
       const groups = layerGroups.current;
@@ -324,7 +335,7 @@ const [selectedDam, setSelectedDam] = useState<DamProfile>(DAMS[0]);
         <div style={{ background: '#ffffff', borderRadius: 10, padding: 16, border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column' }}>
           <h2 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 600, color: '#0f172a' }}>Spatial Query Benchmark</h2>
           <p style={{ margin: '0 0 12px', fontSize: 12, color: '#475569' }}>
-            Brute Force vs. R-tree (STRtree) execution time on Tehri flood extent.
+            Brute Force vs. R-tree (STRtree) execution time on {selectedDam.name} flood extent.
           </p>
           <div style={{ flex: 1, minHeight: 300 }}>
             <ResponsiveContainer width="100%" height="100%">
