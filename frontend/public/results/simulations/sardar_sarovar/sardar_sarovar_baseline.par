@@ -1,0 +1,11 @@
+DEMfile         /home/aanya/DamBreak/data/processed/tehri_dem.asc
+resroot         tehri_baseline
+dirroot         /home/aanya/DamBreak/results/simulations/baseline
+sim_time        3600.0
+initial_tstep   1.00
+massint         60.0
+saveint         300.0
+fpfric          0.0400
+bcifile         /home/aanya/DamBreak/results/simulations/baseline/tehri_baseline.bci
+bdyfile         /home/aanya/DamBreak/results/simulations/baseline/tehri_baseline.bdy
+acceleration

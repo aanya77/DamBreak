@@ -1,0 +1,10 @@
+=== STDOUT ===
+***************************
+ LISFLOOD-FP version 8.1.0 (double)
+Rectangular channels only.
+_CALCULATE_Q_MODE 1.
+***************************
+
+Time Series invalid time values - times should be in increasing order. /home/aanya/DamBreak/results/simulations/baseline/tehri_baseline.bdy
+
+=== STDERR ===
